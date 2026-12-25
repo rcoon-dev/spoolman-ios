@@ -1,0 +1,14 @@
+// Spoolman app build settings. Copy Local.example.xcconfig to Local.xcconfig (git-ignored)
+// to change the bundle id or team without touching the project.
+
+SPOOLMAN_BUNDLE_ID = dev.rcoon.spoolman
+// No team is set here. To sign for a device, put your own Apple Team ID in
+// Config/Local.xcconfig (git-ignored; see Local.example.xcconfig), for example:
+//   DEVELOPMENT_TEAM = ABCDE12345
+// Simulator builds and CI build unsigned (CODE_SIGNING_ALLOWED=NO), so this can stay empty.
+DEVELOPMENT_TEAM =
+
+// Only the keychain group: a free Personal Team can sign it.
+CODE_SIGN_ENTITLEMENTS = Spoolman/Spoolman.entitlements
+
+#include? "Local.xcconfig"

@@ -1,0 +1,4 @@
+// Copy to Config/Local.xcconfig (git-ignored) and edit. Anything here wins over Spoolman.xcconfig.
+
+// SPOOLMAN_BUNDLE_ID = com.example.spoolman
+// DEVELOPMENT_TEAM = ABCDE12345

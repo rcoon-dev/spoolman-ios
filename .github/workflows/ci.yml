@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kit-linux:
+    name: SpoolmanKit (Linux, swift test)
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: License headers
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          ./scripts/check-headers.sh
+      - name: Test
+        working-directory: SpoolmanKit
+        run: swift test --parallel
+
+  app-macos:
+    name: App (macOS, xcodebuild)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode
+        run: xcodebuild -version
+      - name: SpoolmanKit tests
+        working-directory: SpoolmanKit
+        run: swift test --parallel
+      - name: Build and test the app (simulator, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project Spoolman.xcodeproj -scheme Spoolman \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            CODE_SIGNING_ALLOWED=NO \
+            build test

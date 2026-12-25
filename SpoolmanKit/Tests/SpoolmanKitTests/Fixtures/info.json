@@ -1,0 +1,14 @@
+{
+  "version": "0.27.1",
+  "debug_mode": false,
+  "automatic_backups": false,
+  "data_dir": "/tmp/sm-fix",
+  "logs_dir": "/tmp/sm-fix",
+  "backups_dir": "/tmp/sm-fix",
+  "db_type": "sqlite",
+  "external_db_name": "SpoolmanDB",
+  "git_commit": "ff8efd5",
+  "build_date": "2026-10-31T12:52:33Z",
+  "latest_version": null,
+  "update_available": false
+}

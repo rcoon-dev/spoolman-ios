@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Nozzle",
+    "order": 1,
+    "field_type": "text",
+    "key": "nozzle",
+    "entity_type": "spool"
+  },
+  {
+    "name": "Dried",
+    "order": 2,
+    "field_type": "boolean",
+    "key": "dried",
+    "entity_type": "spool"
+  }
+]

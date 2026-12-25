@@ -1,0 +1,15 @@
+{
+  "detail": [
+    {
+      "type": "missing",
+      "loc": [
+        "body",
+        "filament_id"
+      ],
+      "msg": "Field required",
+      "input": {
+        "location": "x"
+      }
+    }
+  ]
+}

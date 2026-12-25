@@ -1,0 +1,105 @@
+# Handoff: Spoolman for iOS → Grok Build
+
+The MVP (milestone **MVP**, issues #1–#20) is merged and is on `main`. The SwiftUI views are
+compiled and tested by GitHub Actions Xcode CI (`.github/workflows/ci.yml`): the
+`app-macos` job builds and tests the app unsigned on an iPhone simulator, and the `kit-linux`
+job runs the license-header check and `swift test`. The Kit and its tests also run on Linux
+(119 Kit tests, 18 of them contract tests against a real Spoolman 0.27.1). A hands-on simulator
+or device walkthrough is still worth doing for UI and accessibility details.
+
+## What the MVP covers
+
+| Area | What |
+|---|---|
+| Project | Xcode project, xcconfig, Info.plist ATS, icon, header check, CI in `.github/workflows/` |
+| Kit | Codable models, request bodies, JSON fixtures, formatting, `SpoolmanClient`, `ServerAddress`, errors, proxy auth, transport policy |
+| Contract tests | `install-spoolman.sh`, `contract-test.sh`, basic-auth proxy, live tests |
+| Servers | `ServerRegistry` (servers.json plus Keychain secrets), connection check, server form, HTTP warning |
+| App shell | `AppModel`, `ServerConnection`, tabs or split, Settings, banner, toast |
+| Spools | List with search, filters, sort, remaining bars, totals; detail; add (new filament and vendor on the way); edit (changed fields only) |
+| Usage | Use by weight or length; reweigh with `/measure`, PATCH fallback before 0.17, confirm before a reset |
+| Lifecycle | Archive, restore, delete with confirmation; accessibility text sizes |
+
+Work on new changes the usual way: a branch and a pull request against `main`, reviewed before
+merge. Never push to `main` directly and never force-push a shared branch.
+
+## First session checklist
+
+1. `cd SpoolmanKit && swift test`: 119 tests pass (18 contract tests skip without a server).
+2. Open `Spoolman.xcodeproj` and build with destination `generic/platform=iOS Simulator`.
+   Keep fixes small, on a branch.
+3. Signing: no team is set in the repo. For a device build, copy `Config/Local.example.xcconfig`
+   to `Config/Local.xcconfig` (git-ignored) and set `DEVELOPMENT_TEAM` to your own Apple Team ID.
+   Change the bundle id there too if `dev.rcoon.spoolman` is taken. Simulator builds and CI use
+   `CODE_SIGNING_ALLOWED=NO`.
+4. Run `scripts/install-spoolman.sh` and `scripts/contract-test.sh` on the Mac (needs Python
+   3.10+ and `uv` or `python3 -m venv`). 18 tests should pass. On macOS the proxy test also
+   sends a `WWW-Authenticate` challenge; if it misbehaves, note it in an issue.
+5. Point the simulator at a real Spoolman (`http://<host>:7912`). Walk it: add server, list,
+   search, add a spool with a new filament, use by weight and by length, put back, reweigh
+   (normal, heavier than full), edit, archive, restore, delete, switch servers.
+6. Device pass: VoiceOver, Dynamic Type at AX5, dark mode, iPad split view and shortcuts
+   (⌘N new, ⌘U use, ⇧⌘W reweigh, ⌘E edit, ⌘, settings), Keychain persistence across launches,
+   plain-HTTP warning on an `http://` server.
+
+## Design decisions
+
+- ATS allows plain HTTP for IP literals, `.local`, single-label names, and `*.ts.net`
+  (`NSAllowsLocalNetworking` plus the `ts.net` exception domain). Other hosts over plain HTTP,
+  including a private home DNS suffix such as `*.home.arpa` or `*.lan`, are blocked with
+  guidance: use HTTPS, an IP address, or a `.local` name. Plain HTTP gets an orange per-server
+  warning; Tailscale a soft note.
+- Proxy auth is HTTP Basic or one custom header. Cloudflare Access's two-header service tokens
+  are not supported yet. Redirects are never followed.
+- App name "Spoolman", an original placeholder icon, and Spoolman's orange accent.
+- The list loads every spool unpaged (including archived) and filters on the device. Default
+  sort is newest. Paging is Later (#30).
+- Extra fields are read-only. Editing them is Later (#28).
+- Reweigh is computed locally as a preview and for servers older than 0.17 (PATCH fallback).
+  Servers 0.17+ use `PUT /measure`; a contract test checks all three agree.
+- Archive does not ask (reversible). Delete, forget server, and a reweigh that resets the
+  initial weight do.
+- "Save anyway" is allowed after a failed connection check.
+- Only the selected server is live. The list refreshes on open, on foreground, and by pull.
+- CI does not run contract tests.
+
+## Needs the human
+
+- Xcode signing and any App Store or TestFlight steps.
+- Real-device testing.
+
+## Later milestone
+
+#21 QR/barcode scanning · #22 websocket live updates · #23 widgets · #24 NFC · #25 currencies ·
+#26 labels · #27 filament and vendor management · #28 extra field editing · #29 SpoolmanDB
+import · #30 paging · #31 App Intents · #32 undo. Epics #33–#41 group the issues.
+
+## Known rough edges
+
+- On Linux, `URLSession` hangs on a 401 with `WWW-Authenticate: Basic`, so the contract proxy
+  omits the challenge there (`--no-challenge`). The iOS client declines challenges and sends
+  credentials itself.
+
+## Ready-to-paste Grok Build prompt
+
+```text
+You are working in rcoon-dev/spoolman-ios, an iOS app (SwiftUI, @Observable, iOS 17,
+iPhone and iPad, Swift 5 mode) for a self-hosted Spoolman server. Read AGENTS.md and
+docs/HANDOFF-grok-build.md first. The MVP is on main and builds in GitHub Actions Xcode CI.
+
+1. Start from main and create a branch for your change.
+2. Run `cd SpoolmanKit && swift test` (119 tests should pass; 18 contract tests skip).
+3. Build with:
+   xcodebuild -project Spoolman.xcodeproj -scheme Spoolman \
+     -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+   Fix any compile error in Spoolman/Views/** and Spoolman/Model/**. Keep the fixes small,
+   source-only, with the license header on any new file, and commit often. Do not change
+   SpoolmanKit behaviour to make a view compile unless a Kit test proves it.
+4. Run the app tests (scheme Spoolman, `test` action) and ./scripts/check-headers.sh.
+5. If Python 3.10+ is available, run scripts/install-spoolman.sh ~/opt/spoolman-0.27.1 and
+   SPOOLMAN_HOME=~/opt/spoolman-0.27.1 scripts/contract-test.sh (18 tests should pass).
+6. Push your branch and open a PR against main listing what you changed and anything you
+   could not verify. Never merge, never push to main, never force-push a shared branch.
+   Keep secrets out of logs. Do not add NSAllowsArbitraryLoads.
+7. Report: build result, test counts, each file you changed, and open questions.
+```

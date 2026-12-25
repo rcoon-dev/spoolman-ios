@@ -1,0 +1,66 @@
+# Spoolman for iOS
+
+An iPhone and iPad client for a self-hosted [Spoolman](https://github.com/Donkie/Spoolman) server,
+the web service that keeps track of 3D printing filament spools. It talks to Spoolman's REST API
+(`/api/v1`) and does the day-to-day spool work in a native app:
+
+- Keep several Spoolman servers, check each connection, and switch between them.
+- Browse spools with search, filters, an archived toggle, and a remaining-filament bar in the
+  filament's colour.
+- Add and edit spools, picking or creating the filament and vendor on the way.
+- Log use by weight (g) or length (mm), or reweigh a spool on a scale and let Spoolman work out
+  what was used.
+- Archive, unarchive, and delete spools, with confirmation.
+
+This is an independent client. It is not part of the Spoolman project and it needs no change to
+Spoolman.
+
+## Status
+
+The MVP is on `main`: multiple servers, the spool list and detail, adding and editing spools,
+logging use, reweighing, and archive, unarchive, and delete. Later features (for example QR/barcode
+scanning, widgets, and NFC) are not part of the MVP.
+
+## How it talks to Spoolman
+
+Spoolman has no login of its own; its boundary is the network. The app calls
+`<server>/api/v1/...` with JSON. A server address can include a base path for a Spoolman behind a
+reverse proxy (`SPOOLMAN_BASE_PATH`, for example `https://home.example.com/spoolman`). A bare host
+gets Spoolman's default port, `7912`.
+
+For a Spoolman behind a reverse proxy that asks for credentials, a server can carry HTTP Basic
+credentials or one custom header (for example `Authorization: Bearer ...` or
+`X-Api-Key: ...`). Those secrets live only in the iOS Keychain and are sent only as request
+headers, never in a URL, a log, or settings.
+
+Most Spoolman installs are plain HTTP on a home network, so the app allows plain HTTP for
+servers you add and shows a warning on each one that does not use HTTPS.
+
+## Requirements
+
+- Xcode 16 or later, iOS 17 or later (iPhone and iPad).
+- A Spoolman server (tested against 0.27.1).
+
+## Build
+
+```sh
+# SpoolmanKit tests (macOS or Linux):
+cd SpoolmanKit && swift test && cd ..
+
+# App, unsigned, for the iOS Simulator (macOS with Xcode 16+):
+xcodebuild -project Spoolman.xcodeproj -scheme Spoolman \
+  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+```
+
+No signing team is set in the repo. To run on a device, copy `Config/Local.example.xcconfig` to
+`Config/Local.xcconfig` (git-ignored) and set `DEVELOPMENT_TEAM` to your own Apple Team ID.
+
+## License
+
+Source-available, not open source. See [LICENSE](LICENSE):
+
+- free personal, non-commercial use, including modifying it for yourself;
+- no redistribution of modified versions, and no published forks;
+- any revenue-generating use needs a paid license (contact via https://rcoon.dev).
+
+Spoolman itself is MIT-licensed by its authors; this app contains none of its code.

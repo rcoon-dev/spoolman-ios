@@ -1,0 +1,57 @@
+[
+  {
+    "id": 1,
+    "registered": "2026-12-09T03:09:06Z",
+    "name": "PolyTerra Charcoal Black",
+    "vendor": {
+      "id": 1,
+      "registered": "2026-12-09T03:09:06Z",
+      "name": "Polymaker",
+      "empty_spool_weight": 140.0,
+      "extra": {}
+    },
+    "material": "PLA",
+    "price": 19.99,
+    "density": 1.24,
+    "diameter": 1.75,
+    "weight": 1000.0,
+    "spool_weight": 140.0,
+    "article_number": "6938936716549",
+    "settings_extruder_temp": 210,
+    "settings_bed_temp": 60,
+    "color_hex": "2B2B2B",
+    "extra": {},
+    "tags": []
+  },
+  {
+    "id": 2,
+    "registered": "2026-12-09T03:09:06Z",
+    "name": "Galaxy Black",
+    "vendor": {
+      "id": 2,
+      "registered": "2026-12-09T03:09:06Z",
+      "name": "Prusament",
+      "comment": "Cardboard spools",
+      "extra": {}
+    },
+    "material": "PETG",
+    "density": 1.27,
+    "diameter": 1.75,
+    "weight": 1000.0,
+    "color_hex": "1A1A2E",
+    "extra": {},
+    "tags": []
+  },
+  {
+    "id": 3,
+    "registered": "2026-12-09T03:09:06Z",
+    "name": "Rainbow Silk",
+    "material": "PLA",
+    "density": 1.24,
+    "diameter": 1.75,
+    "multi_color_hexes": "FF0000,00FF00,0000FF",
+    "multi_color_direction": "longitudinal",
+    "extra": {},
+    "tags": []
+  }
+]

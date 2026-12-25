@@ -1,0 +1,70 @@
+Spoolman for iOS License
+
+Copyright (c) 2026 Spoolman for iOS contributors
+
+Spoolman for iOS is source-available. It is not open-source software, and it is not
+in the public domain. The Spoolman for iOS contributors keep every right this license
+does not expressly grant.
+
+1. Free use
+
+One natural person may use, build, run, and modify Spoolman for iOS, at no charge,
+only when all of the following are true:
+
+- the use is personal: that person's own devices and machines, for themselves
+- the use is non-commercial: not a business, a job, client work, or a service
+  offered to anyone else
+- the use is non-profit: the use does not earn money or other payment
+- that person receives no payment of any kind for this product
+
+This grant is for that one person. It does not cover a company, a team, a
+household offered as a service, a school, a non-profit organization, or any
+other group.
+
+2. No redistribution of modified versions
+
+You may modify Spoolman for iOS only for your own use under section 1. You may not
+distribute, publish, share, upload to an app store or TestFlight for others,
+or otherwise make available to anyone else a modified version of Spoolman for iOS,
+any part of its source code, or any build made from modified source, whether
+or not you charge for it. Keep modified copies private to yourself.
+
+3. Payment requires a paid license
+
+If you receive payment of any kind for this product, you must hold a paid
+license from the Spoolman for iOS contributors before that use. Payment includes a fee,
+wage, commission, donation, sponsorship, tip, in-app purchase, advertising
+revenue, or any other consideration for any of the following:
+
+- the software
+- access to it
+- hosting or distributing it
+- installing, operating, supporting, or customizing it
+- a product or service that includes it
+
+4. Forks
+
+You may not publish a fork of this project. A private copy kept for your own
+use under sections 1 and 2 is not a published fork. A fork does not create a
+new license. It does not let you, or anyone you give the fork to, use,
+redistribute, or take payment for the software under different terms.
+
+5. Paid-license inquiries
+
+To ask about a paid license or any use these terms do not allow, use the
+contact form at https://rcoon.dev.
+
+6. Limits
+
+You may not sublicense Spoolman for iOS, remove or alter this license, or present
+the project as your own product. Any use that sections 1 and 2 and a paid
+license do not allow is not permitted.
+
+7. No warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+SPOOLMAN FOR IOS CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

@@ -1,0 +1,45 @@
+{
+  "id": 1,
+  "registered": "2026-12-09T03:09:06Z",
+  "first_used": "2026-12-09T03:09:06Z",
+  "last_used": "2026-12-09T03:09:06Z",
+  "filament": {
+    "id": 1,
+    "registered": "2026-12-09T03:09:06Z",
+    "name": "PolyTerra Charcoal Black",
+    "vendor": {
+      "id": 1,
+      "registered": "2026-12-09T03:09:06Z",
+      "name": "Polymaker",
+      "empty_spool_weight": 140.0,
+      "extra": {}
+    },
+    "material": "PLA",
+    "price": 19.99,
+    "density": 1.24,
+    "diameter": 1.75,
+    "weight": 1000.0,
+    "spool_weight": 140.0,
+    "article_number": "6938936716549",
+    "settings_extruder_temp": 210,
+    "settings_bed_temp": 60,
+    "color_hex": "2B2B2B",
+    "extra": {},
+    "tags": []
+  },
+  "remaining_weight": 860.0,
+  "initial_weight": 1000.0,
+  "spool_weight": 140.0,
+  "used_weight": 140.00000000000003,
+  "remaining_length": 288343.9126984174,
+  "used_length": 46939.70671834703,
+  "location": "Shelf A",
+  "lot_nr": "LOT-2026-11",
+  "comment": "Opened Dec 1",
+  "archived": false,
+  "extra": {
+    "nozzle": "\"0.4 hardened\"",
+    "dried": "true"
+  },
+  "tags": []
+}

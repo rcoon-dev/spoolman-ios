@@ -1,0 +1,59 @@
+# Contract tests
+
+`SpoolmanKit/Tests/SpoolmanKitTests/ContractTests.swift` runs the Kit against a real, unmodified
+Spoolman. It is skipped unless `SPOOLMAN_CONTRACT_URL` is set, so a plain `swift test` never needs
+a server.
+
+## Install Spoolman (once)
+
+```sh
+scripts/install-spoolman.sh ~/opt/spoolman-0.27.1
+```
+
+The script does the following (the target can be any directory, for example `$SPOOLMAN_DIR`):
+
+1. Download the official release asset
+   `https://github.com/Donkie/Spoolman/releases/download/v0.27.1/spoolman.zip`
+   (SHA-256 `77ba10fa505a42cef606eabec1a7c9a5b93c51dc40067456a29a7d9480ef27d6`). The release zip
+   already contains the built web client; a git checkout does not, and Spoolman refuses to start
+   without it.
+2. Unzip it into the target directory.
+3. Create a Python venv inside it (`uv venv` when `uv` is installed, else `python3 -m venv`) and
+   `pip install -r requirements.txt`. Python 3.10 to 3.14; the box used 3.13.5.
+
+Nothing is installed system-wide. Delete the directory to remove it.
+
+## Run
+
+```sh
+SPOOLMAN_HOME=~/opt/spoolman-0.27.1 scripts/contract-test.sh
+# with a specific toolchain:
+SPOOLMAN_HOME=... SWIFT=/path/to/swift scripts/contract-test.sh
+```
+
+The script:
+
+- starts Spoolman with `uvicorn spoolman.main:app` on `127.0.0.1:17913`, with SQLite in a fresh
+  temp data dir, update checks and automatic backups off, and the venv on `PATH` (Spoolman runs
+  `alembic` as a subprocess for migrations);
+- starts `scripts/basic-auth-proxy.py` on `127.0.0.1:17914`, a tiny reverse proxy that serves
+  Spoolman under `/spoolman` and needs HTTP Basic auth or an `X-Api-Key` header (random
+  credentials per run);
+- runs `swift test --filter ContractTests` with `SPOOLMAN_CONTRACT_URL`,
+  `SPOOLMAN_CONTRACT_PROXY_URL`, and the proxy credentials in the environment;
+- stops both and deletes the temp dir.
+
+On Linux the proxy leaves out `WWW-Authenticate`, because swift-corelibs-foundation's URLSession
+hangs on a 401 that carries a Basic challenge. iOS and macOS handle it; the app's session delegate
+declines the challenge so the 401 comes back as "needs credentials".
+
+## What they cover
+
+Server info, health and currency; creating a vendor, filament and spool (and the weights Spoolman
+copies from the filament); creating with a remaining weight; use by weight, by length (checked
+against Spoolman's formula), negative use and the floor at zero; `/measure` in its normal, reset
+(heavier than full) and used-up (lighter than the tare) cases, and its refusal without an initial
+weight; the use-both-fields rule; PATCH with a cleared field, price, archive and unarchive, list
+filters and `X-Total-Count`; suggestions (locations, lot numbers, materials); extra fields surviving
+a PATCH; delete then 404; filament and vendor lists; error shapes; and the reverse proxy (no
+credentials, wrong password, Basic, custom header, wrong base path).
