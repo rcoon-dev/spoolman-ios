@@ -48,7 +48,7 @@ struct SettingsView: View {
                 ConnectedServerSection(connection: connection)
             }
             Section("About") {
-                LabeledContent("App", value: "Spoolman for iOS \(SpoolmanKit.version)")
+                LabeledContent("App", value: AppVersion.about)
                 LabeledContent("Tested with", value: "Spoolman \(SpoolmanKit.testedServerVersion)")
                 Text("An independent client for Spoolman (github.com/Donkie/Spoolman). Source-available, personal use. See LICENSE in the repository.")
                     .font(.footnote).foregroundStyle(.secondary)
@@ -81,6 +81,20 @@ struct SettingsView: View {
         } message: { _ in
             Text("Removes it and its proxy password from this device. Your spools on the server are not changed.")
         }
+    }
+}
+
+/// The installed app's version, from the bundle, not the Kit's own constant.
+enum AppVersion {
+    /// `1.1 (2)` from `CFBundleShortVersionString` and `CFBundleVersion`.
+    static var about: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? ""
+        let build = info?["CFBundleVersion"] as? String ?? ""
+        let name = "Spoolman for iOS"
+        if version.isEmpty { return name }
+        if build.isEmpty || build == version { return "\(name) \(version)" }
+        return "\(name) \(version) (\(build))"
     }
 }
 
