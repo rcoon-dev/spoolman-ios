@@ -15,6 +15,13 @@ the web service that keeps track of 3D printing filament spools. It talks to Spo
 This is an independent client. It is not part of the Spoolman project and it needs no change to
 Spoolman.
 
+## Large spool lists
+
+When a server has more than 100 spools (including archived ones), the app loads 100 spools at a
+time and loads more as you scroll to the end of the list. Filters and sorting are applied by the
+server, and pull-to-refresh returns to the first page. Smaller servers load all their spools at
+once.
+
 ## Status
 
 The MVP is on `main`: multiple servers, the spool list and detail, adding and editing spools,

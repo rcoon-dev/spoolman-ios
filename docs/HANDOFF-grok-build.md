@@ -52,8 +52,10 @@ merge. Never push to `main` directly and never force-push a shared branch.
 - Proxy auth is HTTP Basic or one custom header. Cloudflare Access's two-header service tokens
   are not supported yet. Redirects are never followed.
 - App name "Spoolman", an original placeholder icon, and Spoolman's orange accent.
-- The list loads every spool unpaged (including archived) and filters on the device. Default
-  sort is newest. Paging is Later (#30).
+- The list requests 100 spools at a time (including archived) and, if that is the whole server,
+  filters and sorts on the device. Larger servers use server-side filters and sorting and load
+  more pages as the user scrolls ( `SpoolPager` ). Spoolman's spool endpoint has no free-text search,
+  so search scans pages on the device. Default sort is newest.
 - Extra fields are read-only. Editing them is Later (#28).
 - Reweigh is computed locally as a preview and for servers older than 0.17 (PATCH fallback).
   Servers 0.17+ use `PUT /measure`; a contract test checks all three agree.
@@ -73,6 +75,20 @@ merge. Never push to `main` directly and never force-push a shared branch.
 #21 QR/barcode scanning · #22 websocket live updates · #23 widgets · #24 NFC · #25 currencies ·
 #26 labels · #27 filament and vendor management · #28 extra field editing · #29 SpoolmanDB
 import · #30 paging · #31 App Intents · #32 undo. Epics #33–#41 group the issues.
+
+## Simulator checklist: paged spool list
+
+1. Connect to a Spoolman server with more than 250 spools. The list opens with the first 100;
+   scrolling to the end loads the next pages without duplicate rows, until the footer shows the
+   final total.
+2. Search for text that only occurs on an old spool, and search for text that matches nothing.
+   Change each sort option and combine vendor, material, location, and "Show archived" filters.
+3. Load several pages, pull to refresh, and confirm the list returns to the first page.
+4. Open a spool from a later page, edit it, archive it, restore it, and delete another one.
+   On iPad, change a filter while a detail is open and confirm the detail stays available.
+5. Go offline while scrolling to the end of a loaded page; the footer shows an error and
+   "Try Again", which loads the page when the server is reachable again.
+6. Connect to a server with fewer than 100 spools and confirm the list behaves as before.
 
 ## Known rough edges
 

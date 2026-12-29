@@ -4,6 +4,10 @@
 Spoolman. It is skipped unless `SPOOLMAN_CONTRACT_URL` is set, so a plain `swift test` never needs
 a server.
 
+Paging is covered by `PagingContractTests.swift`: it seeds 35 spools and checks that paging returns
+every spool once with the right total count, for each sort option and for combined filters, and
+that a deletion between pages does not skip rows.
+
 ## Install Spoolman (once)
 
 ```sh

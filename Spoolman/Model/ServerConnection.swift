@@ -19,9 +19,19 @@ final class ServerConnection {
 
     private(set) var info: ServerInfo?
     private(set) var currency = "EUR"
-    /// Every spool, archived ones included, newest first.
-    private(set) var spools: [Spool] = []
+    /// Every spool, archived ones included, on a small server; the loaded pages on a large one.
+    private(set) var spools: [Spool] {
+        get { paging.items }
+        set { spoolPager.synchronize(newValue) }
+    }
     private(set) var spoolsLoaded = false
+    let spoolPager: SpoolPager
+    private var spoolPagingRevision = 0
+    /// The pager, tracked for observation by SwiftUI views.
+    var paging: SpoolPager {
+        _ = spoolPagingRevision
+        return spoolPager
+    }
     private(set) var filaments: [Filament] = []
     private(set) var vendors: [Vendor] = []
     private(set) var materials: [String] = []
@@ -42,12 +52,16 @@ final class ServerConnection {
     init(server: SavedServer, client: SpoolmanClient) {
         self.server = server
         self.client = client
+        self.spoolPager = SpoolPager(client: client)
+        spoolPager.onChange = { [weak self] in
+            self?.spoolPagingRevision &+= 1
+        }
     }
 
     var features: ServerFeatures { ServerFeatures(version: info?.version ?? server.serverVersion ?? "") }
 
     func spool(_ id: Int) -> Spool? {
-        spools.first { $0.id == id }
+        spools.first { $0.id == id } ?? paging.spool(id)
     }
 
     func price(_ value: Double) -> String {
@@ -74,9 +88,8 @@ final class ServerConnection {
     }
 
     func reloadSpools() async throws {
-        let page = try await client.spools(SpoolQuery(allowArchived: true, sort: "id:desc"))
-        spools = page.items
-        spoolsLoaded = true
+        try await spoolPager.reload()
+        spoolsLoaded = spoolPager.isLoaded
     }
 
     /// The pickers' data. Failures here are quiet: the forms still work with typed values.
@@ -101,11 +114,7 @@ final class ServerConnection {
 
     /// Puts the server's copy of a spool in the list (new ones go first).
     func upsert(_ spool: Spool) {
-        if let index = spools.firstIndex(where: { $0.id == spool.id }) {
-            spools[index] = spool
-        } else {
-            spools.insert(spool, at: 0)
-        }
+        spoolPager.upsert(spool)
         if let location = spool.location, !location.isEmpty, !locations.contains(location) {
             locations = (locations + [location]).sorted()
         }
@@ -118,7 +127,7 @@ final class ServerConnection {
     }
 
     func removeSpool(_ id: Int) {
-        spools.removeAll { $0.id == id }
+        spoolPager.remove(id)
     }
 
     func add(_ filament: Filament) {
