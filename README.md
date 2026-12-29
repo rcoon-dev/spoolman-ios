@@ -33,6 +33,12 @@ credentials or one custom header (for example `Authorization: Bearer ...` or
 `X-Api-Key: ...`). Those secrets live only in the iOS Keychain and are sent only as request
 headers, never in a URL, a log, or settings.
 
+While the app is in the foreground, it also listens on Spoolman's websocket (`<server>/api/v1/`).
+Spools added, changed, or deleted elsewhere, for example from the web UI or another device, show
+up in the list and detail right away. The same proxy credentials go on the websocket upgrade.
+If the websocket cannot connect, the app keeps retrying quietly, and pull to refresh still works.
+The websocket closes when the app leaves the foreground.
+
 Most Spoolman installs are plain HTTP on a home network, so the app allows plain HTTP for
 servers you add and shows a warning on each one that does not use HTTPS.
 

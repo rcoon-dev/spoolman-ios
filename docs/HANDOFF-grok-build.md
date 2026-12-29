@@ -103,3 +103,36 @@ docs/HANDOFF-grok-build.md first. The MVP is on main and builds in GitHub Action
    Keep secrets out of logs. Do not add NSAllowsArbitraryLoads.
 7. Report: build result, test counts, each file you changed, and open questions.
 ```
+
+## Live updates over the websocket (issue #1)
+
+While the app is in the foreground, `ServerConnection` runs a `LiveUpdates` loop (SpoolmanKit,
+`Live/`) on the root websocket `<base>/api/v1/`. Spoolman 0.27.1 refuses `/api/v1` without the
+trailing slash. The root socket carries spool, filament, vendor, and setting events shaped
+`{type: added|updated|deleted, resource, date, payload}`. A spool event carries the full spool,
+so the list and detail are patched in place; a deleted spool leaves the list, and an open detail
+then says "Spool not found". Spoolman does not re-send spools when their filament or vendor
+changes, so those events reload the spool list and catalog. A currency setting event updates the
+currency. The upgrade request carries the saved proxy header or Basic credentials and sends no
+`Origin` header (Spoolman trusts handshakes without one). Drops reconnect with backoff from 1 s
+up to 30 s, and a reconnect reloads because missed events are not replayed. Leaving the
+foreground closes the socket. Failures stay quiet; pull to refresh is still the fallback.
+
+Simulator check (needs Xcode; not done on Linux):
+
+1. Run the app in the simulator against a Spoolman 0.27.x and open the spool list.
+2. In Spoolman's web UI, use, edit, archive, add, and delete a spool. The list and an open
+   detail should change without pulling to refresh. Delete the spool whose detail is open: the
+   detail should say "Spool not found".
+3. Rename a filament used by a spool in the web UI; the spool rows should pick up the new name.
+4. Background the app, change a spool, and return: the list refreshes and live updates resume.
+5. Stop Spoolman, then start it again: the app reconnects on its own and catches up.
+6. Repeat step 2 through a reverse proxy that requires Basic auth or a custom header, and with a
+   base path.
+7. iPad split view: change the selected spool elsewhere and watch the detail column.
+
+Linux note: swift-corelibs-foundation's `URLSessionWebSocketTask` does not complete the
+websocket handshake on Linux, so the contract test uses a small POSIX-socket websocket client
+(`Tests/SpoolmanKitTests/POSIXWebSocket.swift`) there. On macOS it uses the URLSession transport.
+The contract proxy (`scripts/basic-auth-proxy.py`) does not forward websocket upgrades, so proxy
+headers on the upgrade are checked by unit tests only.

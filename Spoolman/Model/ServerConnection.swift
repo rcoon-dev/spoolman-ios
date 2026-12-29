@@ -36,6 +36,17 @@ final class ServerConnection {
     private(set) var isRefreshing = false
     @ObservationIgnored private var noticeTask: Task<Void, Never>?
 
+    /// The websocket subscription while the app is in the foreground.
+    @ObservationIgnored private var live: LiveUpdates?
+    @ObservationIgnored private var liveTask: Task<Void, Never>?
+    /// Counts spool changes applied from websocket events, so a list load that started before
+    /// one of them does not overwrite it with an older copy.
+    @ObservationIgnored private var liveSpoolChanges = 0
+    /// Whether the websocket is open (for diagnostics; the UI does not depend on it).
+    private(set) var isLive = false
+    /// Set after the first successful websocket connection of this subscription.
+    @ObservationIgnored private var liveConnectedBefore = false
+
     /// Called with Spoolman's version after a good refresh.
     @ObservationIgnored var onConnected: ((String?) -> Void)?
 
@@ -74,6 +85,16 @@ final class ServerConnection {
     }
 
     func reloadSpools() async throws {
+        for _ in 0..<3 {
+            let before = liveSpoolChanges
+            let page = try await client.spools(SpoolQuery(allowArchived: true, sort: "id:desc"))
+            if liveSpoolChanges == before {
+                spools = page.items
+                spoolsLoaded = true
+                return
+            }
+            // A live event changed a spool while this load was in flight; load again.
+        }
         let page = try await client.spools(SpoolQuery(allowArchived: true, sort: "id:desc"))
         spools = page.items
         spoolsLoaded = true
@@ -95,6 +116,66 @@ final class ServerConnection {
         if let value = try? await locations { self.locations = value.sorted() }
         if let value = try? await lots { self.lotNumbers = value.sorted() }
         if let value = try? await fields { self.spoolFields = value.sorted { $0.order < $1.order } }
+    }
+
+    // MARK: Live updates
+
+    /// Subscribes to Spoolman's websocket. Call while the app is in the foreground.
+    func startLiveUpdates() {
+        guard liveTask == nil else { return }
+        let updates = LiveUpdates(client: client)
+        live = updates
+        liveTask = Task { [weak self] in
+            await updates.run { [weak self] update in
+                await self?.apply(update)
+            }
+        }
+    }
+
+    /// Closes the websocket, for example when the app goes to the background or the server
+    /// is switched.
+    func stopLiveUpdates() {
+        liveTask?.cancel()
+        liveTask = nil
+        if let live { Task { await live.stop() } }
+        live = nil
+        isLive = false
+        liveConnectedBefore = false
+    }
+
+    private func apply(_ update: LiveUpdate) async {
+        switch update {
+        case .connected:
+            isLive = true
+            // Events sent while disconnected are lost, so reload after a reconnect. The first
+            // connection follows the refresh on open or foreground, so it needs no reload.
+            if liveConnectedBefore { await refreshQuietly() }
+            liveConnectedBefore = true
+        case .disconnected:
+            isLive = false
+        case .event(let event):
+            switch LiveChange(event: event) {
+            case .upsertSpool(let spool):
+                liveSpoolChanges += 1
+                upsert(spool)
+            case .removeSpool(let id):
+                liveSpoolChanges += 1
+                removeSpool(id)
+            case .reloadSpools:
+                await refreshQuietly()
+            case .currency(let code):
+                currency = code
+            case .none:
+                break
+            }
+        }
+    }
+
+    /// Reloads spools and the catalog without touching the banner: a failed background reload
+    /// leaves the last data on screen, and pull to refresh reports errors as usual.
+    private func refreshQuietly() async {
+        try? await reloadSpools()
+        await reloadCatalog()
     }
 
     // MARK: Local updates
