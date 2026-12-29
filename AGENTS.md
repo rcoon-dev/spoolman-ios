@@ -35,7 +35,12 @@ repo.
 
 ## Git workflow
 
-- Never commit to `main`, never merge PRs, never force-push shared stack branches.
+- Never commit to `main` by hand, never force-push shared stack branches.
+- A push to `main` that does not already change `MARKETING_VERSION` or
+  `CURRENT_PROJECT_VERSION` in `Config/Spoolman.xcconfig` gets one follow-up
+  commit from `.github/workflows/version.yml`. That commit raises the minor
+  version and the build number by one, authored as `shikkie`, and skips CI.
+  Phone builds of `main` use that new version.
 - One branch and one PR per issue chunk, stacked. The PR body names its base and `Closes #N`.
 - CI lives in `.github/workflows/` and runs on every push and pull request.
 - Source-only changes: the owner builds in Xcode himself. Don't commit built products.

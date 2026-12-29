@@ -1,0 +1,25 @@
+name: Version
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: version-main
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    name: Raise the main version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Bump when this push left the version unchanged
+        env:
+          BUMP_AND_PUSH: "1"
+        run: ./scripts/bump-main-version.sh
