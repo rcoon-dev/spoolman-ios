@@ -109,12 +109,15 @@ struct UseSpoolView: View {
         saveError = nil
         defer { saving = false }
         do {
-            let updated = try await connection.client.use(spool.id, request)
+            let notice = UsePreview.notice(grams: grams, spoolID: spool.id)
+            let updated = try await connection.spoolUndo.use(spool, request, message: notice,
+                                                             window: connection.undoWindow)
             connection.upsert(updated)
-            connection.announce(UsePreview.notice(grams: grams, spoolID: spool.id))
+            connection.announce(notice)
             dismiss()
         } catch {
-            saveError = SpoolmanError.from(transport: error).userMessage
+            saveError = (error as? DraftError)?.errorDescription
+                ?? SpoolmanError.from(transport: error).userMessage
         }
     }
 }

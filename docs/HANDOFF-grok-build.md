@@ -188,3 +188,15 @@ websocket handshake on Linux, so the contract test uses a small POSIX-socket web
 (`Tests/SpoolmanKitTests/POSIXWebSocket.swift`) there. On macOS it uses the URLSession transport.
 The contract proxy (`scripts/basic-auth-proxy.py`) does not forward websocket upgrades, so proxy
 headers on the upgrade are checked by unit tests only.
+
+## Undo the last use or reweigh (#5)
+
+1. Log a use by weight on a spool. After the sheet closes, the toast offers **Undo** for
+   10 seconds (30 with VoiceOver or Switch Control). Tap it and check the detail and list restore
+   the previous weight. Repeat with length and with **Put back**.
+2. Reweigh a spool and undo it. Then reweigh above a full spool, confirm the reset, and undo:
+   both the initial weight and the used weight return to what they were.
+3. Log two changes: only the second can be undone. Let the toast expire and check it disappears.
+4. Change the spool from the web client during the undo window, then tap Undo: the app refuses
+   and shows the current weights. Turn off the network and check that an error appears.
+5. Check the toast on iPhone and iPad, in dark mode, with large Dynamic Type and with VoiceOver.
