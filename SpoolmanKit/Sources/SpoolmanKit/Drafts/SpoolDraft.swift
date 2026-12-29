@@ -50,6 +50,7 @@ public enum VendorChoice: Hashable, Sendable {
 
 /// The vendor and filament part of the create form, for a filament that is not in Spoolman yet.
 public struct FilamentDraft: Equatable, Sendable {
+    public var imported = FilamentImportDetails()
     public var name = ""
     public var vendor: VendorChoice = .none
     public var material = ""
@@ -137,7 +138,7 @@ public struct FilamentDraft: Equatable, Sendable {
         }
         var resolvedVendor = vendorID
         if case .existing(let id) = vendor { resolvedVendor = id }
-        return FilamentCreate(
+        var body = FilamentCreate(
             name: FormNumber.text(name), vendorID: resolvedVendor, material: FormNumber.text(material),
             price: price, density: density ?? MaterialDefaults.values(for: material)?.density
                 ?? MaterialDefaults.fallbackDensity,
@@ -145,6 +146,8 @@ public struct FilamentDraft: Equatable, Sendable {
             articleNumber: FormNumber.text(articleNumber), settingsExtruderTemp: extruder,
             settingsBedTemp: bed, colorHex: color
         )
+        applyImport(to: &body, problems: &problems)
+        return body
     }
 }
 

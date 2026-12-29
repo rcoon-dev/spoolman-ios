@@ -262,9 +262,18 @@ struct FilamentFields: View {
     @Binding var draft: FilamentDraft
     @Environment(ServerConnection.self) private var connection
     @State private var newVendorName = ""
+    @State private var showingImport = false
 
     var body: some View {
         Section("New filament") {
+            Button {
+                showingImport = true
+            } label: {
+                Label("Import from external catalog", systemImage: "square.and.arrow.down")
+            }
+            .sheet(isPresented: $showingImport) {
+                ExternalFilamentSearchView(draft: $draft).environment(connection)
+            }
             Picker("Vendor", selection: vendorTag) {
                 Text("None").tag(-1)
                 ForEach(connection.vendors) { Text($0.name).tag($0.id) }
@@ -278,10 +287,15 @@ struct FilamentFields: View {
             }
             TextField("Name (colour or product line)", text: $draft.name)
                 .textInputAutocapitalization(.words)
-            SuggestingField("Material", text: $draft.material,
+            // Only typing or picking a material applies defaults; an import keeps the catalog's values.
+            SuggestingField("Material", text: Binding(get: { draft.material },
+                                                      set: { draft.setMaterial($0) }),
                             suggestions: Array(Set(connection.materials + MaterialDefaults.common)).sorted())
-                .onChange(of: draft.material) { old, _ in draft.applyMaterialDefaults(previous: old) }
-            HexColorField(hex: $draft.colorHex)
+            if draft.hasMultipleColors {
+                ImportedMultiColorField(draft: $draft)
+            } else {
+                HexColorField(hex: $draft.colorHex)
+            }
         }
         Section {
             DecimalField("Diameter", text: $draft.diameter, suffix: "mm")

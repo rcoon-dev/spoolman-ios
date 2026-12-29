@@ -41,11 +41,21 @@ The script:
   credentials per run);
 - runs `swift test --filter ContractTests` with `SPOOLMAN_CONTRACT_URL`,
   `SPOOLMAN_CONTRACT_PROXY_URL`, and the proxy credentials in the environment;
-- stops both and deletes the temp dir.
+- serves the recorded `external_filaments.json` and `external_materials.json` fixtures on
+  `127.0.0.1:17915` as the external catalog, so the tests need no internet access. Set
+  `CONTRACT_LIVE_EXTERNAL_DB=1` to sync the public SpoolmanDB instead;
+- starts a second Spoolman on `127.0.0.1:17916` with `EXTERNAL_DB_URL` empty (external catalog
+  disabled);
+- stops all servers and deletes the temp dir.
 
 On Linux the proxy leaves out `WWW-Authenticate`, because swift-corelibs-foundation's URLSession
 hangs on a 401 that carries a Basic challenge. iOS and macOS handle it; the app's session delegate
 declines the challenge so the 401 comes back as "needs credentials".
+
+## External catalog
+
+External catalog: paged search, no matches, importing single-colour, alpha-colour and multi-colour
+filaments, creating and reusing vendors, access through the proxy, and a disabled external catalog.
 
 ## What they cover
 
