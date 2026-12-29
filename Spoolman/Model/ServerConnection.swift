@@ -15,6 +15,7 @@ import SpoolmanKit
 @MainActor
 final class ServerConnection {
     let server: SavedServer
+    let catalogList = CatalogListObserver()
     let client: SpoolmanClient
 
     private(set) var info: ServerInfo?
@@ -306,6 +307,66 @@ final class ServerConnection {
         let mapped = SpoolmanError.from(transport: error)
         if mapped != .cancelled { banner = mapped }
     }
+}
+
+// Same file so the catalog screens can update the caches without widening their setters.
+extension ServerConnection {
+    func catalogRefresh() async {
+        guard let snapshot = await catalogList.load(client: client) else { return }
+        filaments = snapshot.filaments
+        vendors = snapshot.vendors
+        let current = CatalogFilamentFilter.materials(snapshot.filaments)
+        materials = current.sorted()
+    }
+
+    func catalogSaved(_ filament: Filament, affectsSpools: Bool = false) {
+        catalogList.changed()
+        add(filament)
+        guard affectsSpools else { return }
+        var updated = spools
+        var changed = false
+        for index in updated.indices where updated[index].filament.id == filament.id {
+            updated[index].filament = filament
+            changed = true
+        }
+        if changed { spools = updated }
+    }
+
+    func catalogSaved(_ vendor: Vendor, affectsFilaments: Bool = false) {
+        catalogList.changed()
+        add(vendor)
+        guard affectsFilaments else { return }
+        for index in filaments.indices where filaments[index].vendor?.id == vendor.id {
+            filaments[index].vendor = vendor
+        }
+        var updated = spools
+        var changed = false
+        for index in updated.indices where updated[index].filament.vendor?.id == vendor.id {
+            updated[index].filament.vendor = vendor
+            changed = true
+        }
+        if changed { spools = updated }
+    }
+
+    func catalogDeleted(_ item: CatalogItem) {
+        catalogList.changed()
+        switch item {
+        case .filament(let id):
+            filaments.removeAll { $0.id == id }
+            materials = CatalogFilamentFilter.materials(filaments).sorted()
+        case .vendor(let id):
+            vendors.removeAll { $0.id == id }
+            for index in filaments.indices where filaments[index].vendor?.id == id {
+                filaments[index].vendor = nil
+            }
+            var updated = spools
+            for index in updated.indices where updated[index].filament.vendor?.id == id {
+                updated[index].filament.vendor = nil
+            }
+            spools = updated
+        }
+    }
+
 }
 
 extension SpoolmanError {
