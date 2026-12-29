@@ -6,13 +6,15 @@ import SpoolmanKit
 
 /// The app's sections on iPhone, in tab order.
 enum AppSection: String, CaseIterable, Identifiable, Hashable {
-    case spools, settings
+    case spools, filaments, vendors, settings
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .spools: return "Spools"
+        case .filaments: return "Filaments"
+        case .vendors: return "Vendors"
         case .settings: return "Settings"
         }
     }
@@ -20,6 +22,8 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
     var systemImage: String {
         switch self {
         case .spools: return "circle.circle"
+        case .filaments: return "circle.hexagongrid"
+        case .vendors: return "building.2"
         case .settings: return "gearshape"
         }
     }
@@ -55,7 +59,7 @@ struct RootView: View {
     }
 }
 
-/// iPhone: Spools and Settings tabs, each with its own navigation stack.
+/// iPhone: Spools, Filaments, Vendors and Settings tabs, each with its own navigation stack.
 struct TabLayout: View {
     @Binding var section: AppSection
 
@@ -67,6 +71,20 @@ struct TabLayout: View {
             .connectionChrome()
             .tabItem { Label(AppSection.spools.title, systemImage: AppSection.spools.systemImage) }
             .tag(AppSection.spools)
+
+            NavigationStack {
+                CatalogFilamentListView()
+            }
+            .connectionChrome()
+            .tabItem { Label(AppSection.filaments.title, systemImage: AppSection.filaments.systemImage) }
+            .tag(AppSection.filaments)
+
+            NavigationStack {
+                CatalogVendorListView()
+            }
+            .connectionChrome()
+            .tabItem { Label(AppSection.vendors.title, systemImage: AppSection.vendors.systemImage) }
+            .tag(AppSection.vendors)
 
             NavigationStack {
                 SettingsView()
@@ -83,9 +101,19 @@ struct TabLayout: View {
 struct SplitLayout: View {
     @State private var showingSettings = false
     @State private var visibility = NavigationSplitViewVisibility.all
+    @State private var section: AppSection = .spools
+    @State private var selectedSpool: Int?
 
     var body: some View {
-        SpoolsSplit(visibility: $visibility) { showingSettings = true }
+        Group {
+            if section == .filaments || section == .vendors {
+                CatalogSplit(section: $section, visibility: $visibility) { showingSettings = true }
+            } else {
+                SpoolsSplit(visibility: $visibility, selection: $selectedSpool, section: $section) {
+                    showingSettings = true
+                }
+            }
+        }
             .connectionChrome()
             .sheet(isPresented: $showingSettings) {
                 NavigationStack {

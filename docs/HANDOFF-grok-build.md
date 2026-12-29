@@ -103,3 +103,28 @@ docs/HANDOFF-grok-build.md first. The MVP is on main and builds in GitHub Action
    Keep secrets out of logs. Do not add NSAllowsArbitraryLoads.
 7. Report: build result, test counts, each file you changed, and open questions.
 ```
+
+## Filament and vendor management
+
+- iPhone has Filaments and Vendors tabs between Spools and Settings. On iPad, the bar at the
+  bottom of the sidebar switches between Spools, Filaments and Vendors.
+- Both screens list, search, sort, pull to refresh, create, edit and delete. Logic is in
+  `CatalogDrafts.swift`, `CatalogFilter.swift`, `CatalogManagement.swift` and
+  `CatalogDetailModel.swift` in SpoolmanKit. `Spoolman/Model/CatalogObservation.swift` redraws
+  the views when that state changes.
+- TODO: connect `CatalogExtraFieldsSection` in `Spoolman/Views/Catalog/CatalogDetailView.swift`
+  to the filament/vendor extra-fields editor from PR #17. Don't duplicate that editor.
+- Prices use the existing `connection.price(_:)`.
+
+Simulator checklist:
+
+1. On iPhone and iPad, open Filaments and Vendors, search, filter, sort and pull to refresh.
+   Switch servers and confirm the other server's catalog appears.
+2. Create a vendor, then create a filament for that vendor, including with a new inline vendor.
+   Edit every field, switch between single and multiple colours, and clear optional fields.
+3. Try to delete a filament used by an active spool and one used only by an archived spool:
+   Delete is disabled and the detail explains why. Delete or reassign the spools, then delete it.
+4. Cancel a delete confirmation and confirm nothing changes. Delete a vendor that has filaments
+   and confirm its filaments and spools remain without a vendor.
+5. Edit a filament used by a spool and check that the spool list and spool detail show the change.
+   Check the existing add-spool and settings flows still work.
