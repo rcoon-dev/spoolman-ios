@@ -15,6 +15,7 @@ struct SpoolListView: View {
     @SceneStorage("spoolSort") private var sort: SpoolSort = .newest
     @SceneStorage("showArchived") private var showArchived = false
     @State private var creating = false
+    @State private var scanning = false
     @State private var deleting: Spool?
 
     var body: some View {
@@ -26,6 +27,10 @@ struct SpoolListView: View {
             .refreshable { await connection.refreshAll() }
             .modifier(SpoolPagingFilterModifier(filter: currentFilter))
             .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Scan Label", systemImage: "qrcode.viewfinder") { scanning = true }
+                        .keyboardShortcut("s", modifiers: [.command, .shift])
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button("Add Spool", systemImage: "plus") { creating = true }
                         .keyboardShortcut("n", modifiers: .command)
@@ -50,6 +55,9 @@ struct SpoolListView: View {
             }
             .sheet(isPresented: $creating) {
                 NavigationStack { CreateSpoolView { created in select(created.id) } }
+            }
+            .sheet(isPresented: $scanning) {
+                ScanLabelView()
             }
     }
 

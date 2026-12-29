@@ -266,3 +266,41 @@ and #22 (filament and vendor screens, #11) into one epic PR against `main`.
    check the paged list updates in place.
 5. Fix only real Xcode build or test issues, and commit them to `epic/later-batch-1`. Do not merge
    into `main`.
+
+## Scan spool QR labels and barcodes (#6)
+
+- The spool list toolbar has a **Scan Label** button. It opens VisionKit's
+  `DataScannerViewController`, wrapped for SwiftUI in `Spoolman/Views/Scan/CodeScannerView.swift`.
+  Payload parsing, the check for a label from another server, lookup, and article-number matching
+  are in `SpoolmanKit/Sources/SpoolmanKit/Scan/`.
+- Recognised labels: `WEB+SPOOLMAN:S-<id>` and `WEB+SPOOLMAN:F-<id>` (case-insensitive), and
+  `http(s)://host[:port][/base path]/spool/show/<id>` or `/filament/show/<id>`, with an optional
+  trailing slash. These are the formats printed by Spoolman 0.27.1's classic client (spools only)
+  and its new client (spools and filaments). A custom label template is not recognised.
+- A spool label shows the spool with **Use**, **Reweigh** and **Open**. Use and Reweigh open the
+  spool detail and then that sheet. A filament label opens the filament detail.
+- A label URL whose host, explicit port, or base path differs from the current server asks before
+  looking the ID up here. A missing spool or filament, an unknown code, and a product barcode each
+  get their own message.
+- **Add Spool** has **Scan Barcode or Label**. A product barcode (EAN-8, UPC-A, EAN-13, GTIN-14)
+  selects the filament with that article number, offers a choice when several match, or offers to
+  use the number for a new filament. A filament or spool label selects that filament. When the
+  camera can't scan, the barcode can be typed instead.
+- `NSCameraUsageDescription` is in `Spoolman/Info.plist`.
+
+Simulator and device checklist:
+
+1. Simulator: tap Scan Label. It should show "Scanning isn't available" and not crash. Add Spool,
+   then Scan Barcode or Label, should show the same message plus a field to type a barcode.
+2. Device: the first scan asks for camera access. Deny it, and check the "Camera access is off"
+   message and its Open Settings link. Allow it in Settings and scan again.
+3. Device: print or show a spool label in each format (`WEB+SPOOLMAN:S-<id>` and the URL form,
+   including one with a base path if you use a proxy). Each should show the spool with Use,
+   Reweigh and Open. Try Use and Reweigh, and check that the undo toast still works.
+4. Device: scan a filament label (`F-<id>` or `/filament/show/<id>`). It should open the filament.
+5. Device: scan a label for a deleted spool, a random QR code, and a label URL from another host.
+   Check the missing, unknown, and "another address" messages, and Look Up Here.
+6. Device: give a filament an EAN-13 article number. In Add Spool, scan that barcode from a box or
+   a screen. The filament should be selected. Scan a barcode no filament has and check the offer to
+   use it for a new filament.
+7. Scan an archived spool: Use and Reweigh should be disabled.

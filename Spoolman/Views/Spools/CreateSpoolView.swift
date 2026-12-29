@@ -17,6 +17,9 @@ struct CreateSpoolView: View {
     @State private var saveError: String?
     /// Whether the extra field definitions have been put into the drafts (once).
     @State private var extrasLoaded = false
+    @State private var scanningBarcode = false
+    /// What the last barcode scan did, shown under the filament choice.
+    @State private var scanNote: String?
 
     enum FilamentMode: String, CaseIterable, Identifiable {
         case existing, new
@@ -54,6 +57,9 @@ struct CreateSpoolView: View {
                 }
                 .pickerStyle(.segmented)
                 .onAppear { if connection.filaments.isEmpty { mode = .new } }
+                Button("Scan Barcode or Label", systemImage: "barcode.viewfinder") {
+                    scanningBarcode = true
+                }
                 if mode == .existing {
                     NavigationLink {
                         FilamentPickerView(selection: $chosenFilamentID)
@@ -74,9 +80,25 @@ struct CreateSpoolView: View {
             } header: {
                 Text("Filament")
             } footer: {
-                if mode == .existing && connection.filaments.isEmpty {
+                if let scanNote {
+                    Text(scanNote)
+                } else if mode == .existing && connection.filaments.isEmpty {
                     Text("No filaments on this server yet. Add a new one.")
                 }
+            }
+            .sheet(isPresented: $scanningBarcode) {
+                ScanFilamentBarcodeView(
+                    onPick: { filament in
+                        connection.add(filament)
+                        mode = .existing
+                        chosenFilamentID = filament.id
+                        scanNote = "Chose \(filament.displayName) from the scan."
+                    },
+                    onUseAsArticleNumber: { digits in
+                        mode = .new
+                        newFilament.articleNumber = digits
+                        scanNote = "No filament has article number \(digits). It's filled in for the new filament."
+                    })
             }
             if mode == .new {
                 FilamentFields(draft: $newFilament)
