@@ -57,3 +57,9 @@ weight; the use-both-fields rule; PATCH with a cleared field, price, archive and
 filters and `X-Total-Count`; suggestions (locations, lot numbers, materials); extra fields surviving
 a PATCH; delete then 404; filament and vendor lists; error shapes; and the reverse proxy (no
 credentials, wrong password, Basic, custom header, wrong base path).
+
+The websocket test connects to the root websocket (`/api/v1/`), creates, uses, and deletes a
+spool, and checks that `added`, `updated`, and `deleted` spool events arrive with payloads that
+match the REST responses. On Linux it uses a small POSIX-socket websocket client, because
+swift-corelibs-foundation's URLSession does not complete websocket handshakes there; on macOS it
+uses `URLSessionWebSocketTransport`, the transport the app uses.

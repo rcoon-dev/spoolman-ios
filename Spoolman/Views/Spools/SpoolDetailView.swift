@@ -24,7 +24,9 @@ struct SpoolDetailView: View {
         Group {
             if let spool = connection.spool(spoolID) {
                 content(spool)
-            } else if missing {
+            } else if missing || connection.spoolsLoaded {
+                // Gone from the loaded list too, for example deleted on another device and
+                // reported over the websocket.
                 ContentUnavailableView("Spool not found", systemImage: "questionmark.circle",
                                        description: Text("Spool #\(spoolID) is no longer on \(connection.server.name)."))
             } else {

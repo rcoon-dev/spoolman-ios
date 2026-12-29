@@ -344,3 +344,63 @@ struct ContractTests {
         }
     }
 }
+
+// MARK: - Websocket
+
+/// Collects events from a live websocket contract test.
+final class EventLog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var items: [SpoolmanEvent] = []
+
+    func add(_ event: SpoolmanEvent) {
+        lock.lock(); items.append(event); lock.unlock()
+    }
+
+    var events: [SpoolmanEvent] {
+        lock.lock(); defer { lock.unlock() }
+        return items
+    }
+
+    func spoolEvents(_ id: Int) -> [(SpoolmanEventType, Spool)] {
+        events.compactMap {
+            if case .spool(let type, let spool) = $0, spool.id == id { return (type, spool) }
+            return nil
+        }
+    }
+}
+
+extension ContractTests {
+    /// The root websocket delivers added, updated, and deleted spool events whose payloads
+    /// match the REST responses, through the real URLSession transport.
+    @Test func websocketDeliversSpoolEvents() async throws {
+        let client = try Contract.client()
+        let log = EventLog()
+        #if canImport(Glibc)
+        // Linux URLSession cannot open websockets; see POSIXWebSocket.swift.
+        let live = LiveUpdates(client: client, transport: POSIXWebSocketTransport())
+        #else
+        let live = LiveUpdates(client: client)
+        #endif
+        let task = Task { await live.run { if case .event(let event) = $0 { log.add(event) } } }
+        defer { task.cancel() }
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+
+        let filament = try await Contract.makeFilament(client)
+        let spool = try await client.createSpool(SpoolCreate(filamentID: filament.id))
+        let used = try await client.use(spool.id, .weight(12.5))
+        try await client.deleteSpool(spool.id)
+
+        await waitUntil { log.spoolEvents(spool.id).count >= 3 }
+        await live.stop()
+        await task.value
+
+        let seen = log.spoolEvents(spool.id)
+        #expect(seen.map(\.0) == [.added, .updated, .deleted])
+        if seen.count == 3 {
+            #expect(seen[0].1.filament.id == filament.id)
+            #expect(seen[1].1 == used)
+            #expect(seen[2].1.id == spool.id)
+        }
+        #expect(log.events.contains { if case .filament(.added, let f) = $0 { return f.id == filament.id }; return false })
+    }
+}
