@@ -8,8 +8,14 @@ SPOOLMAN_BUNDLE_ID = dev.rcoon.spoolman
 // Simulator builds and CI build unsigned (CODE_SIGNING_ALLOWED=NO), so this can stay empty.
 DEVELOPMENT_TEAM =
 
-// Only the keychain group: a free Personal Team can sign it.
 CODE_SIGN_ENTITLEMENTS = Spoolman/Spoolman.entitlements
+
+// The app and the widget extension share the widgets' snapshot through this App Group.
+// App Groups need a paid Apple Developer Program membership: a free Personal Team cannot
+// use them, and signing for a device with one fails on this entitlement. Without the
+// container the app skips writing the snapshot and the widgets show a setup message.
+// Override it in Local.xcconfig if your group has another name.
+SPOOLMAN_APP_GROUP = group.$(SPOOLMAN_BUNDLE_ID)
 
 #include? "Local.xcconfig"
 

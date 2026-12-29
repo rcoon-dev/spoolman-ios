@@ -2,3 +2,5 @@
 
 // SPOOLMAN_BUNDLE_ID = com.example.spoolman
 // DEVELOPMENT_TEAM = ABCDE12345
+
+// SPOOLMAN_APP_GROUP = group.com.example.spoolman

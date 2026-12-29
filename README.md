@@ -26,11 +26,47 @@ time and loads more as you scroll to the end of the list. Filters and sorting ar
 server, and pull-to-refresh returns to the first page. Smaller servers load all their spools at
 once.
 
+## Widgets
+
+The app includes two WidgetKit widgets, for the Home Screen (small and medium) and the Lock
+Screen (circular, rectangular, inline):
+
+- **Pinned Spool** shows how much filament is left on one spool. Touch and hold the widget and
+  choose Edit Widget to pick the spool. Until you pick one, it shows the spool with the least
+  filament left.
+- **Lowest Spools** lists the active spools with the least filament left.
+
+Tapping a widget opens that spool in the app (`spoolman://spool/<id>?server=<saved server id>`).
+
+The widgets never contact the server. The app saves a snapshot of the selected server's spools
+(spool id, names, colour, remaining weight and length, remaining share, server id and time) in a
+shared App Group container whenever spools load or change, and asks WidgetKit to reload the
+widgets. The snapshot holds no server address and no proxy credentials. Widgets show when the
+snapshot was last updated and mark it when it is more than 6 hours old.
+
+**App Groups need a paid Apple Developer Program membership.** A free Personal Team cannot use
+them, so signing the app for a device with a free team fails on the App Group entitlement. The
+App Group id is `SPOOLMAN_APP_GROUP` in `Config/Spoolman.xcconfig`
+(`group.$(SPOOLMAN_BUNDLE_ID)`, by default `group.dev.rcoon.spoolman`); override it in the
+git-ignored `Config/Local.xcconfig`. With a paid team:
+
+1. In the Apple Developer portal, register the App Group `group.dev.rcoon.spoolman` (or your own
+   name) and enable App Groups for the app id `dev.rcoon.spoolman` and the widget's app id
+   `dev.rcoon.spoolman.widget`.
+2. Put your team in `Config/Local.xcconfig` (`DEVELOPMENT_TEAM = ...`), and
+   `SPOOLMAN_APP_GROUP = ...` if you chose another group name.
+3. Build and run the `Spoolman` scheme on the device; the widget extension is embedded in the app.
+
+Without the App Group container (a free team, or an unsigned build where the entitlement is not
+applied), the app skips writing the snapshot and the widgets show "Open Spoolman to set up
+widgets". Settings shows whether this build can share data with the widgets. Unsigned simulator
+builds in CI are not affected.
+
 ## Status
 
 The MVP is on `main`: multiple servers, the spool list and detail, adding and editing spools,
 logging use, reweighing, and archive, unarchive, and delete. Later features (for example QR/barcode
-scanning, widgets, and NFC) are not part of the MVP.
+scanning and NFC) are not part of the MVP.
 
 ## How it talks to Spoolman
 

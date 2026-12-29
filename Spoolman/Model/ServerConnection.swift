@@ -62,6 +62,8 @@ final class ServerConnection {
 
     /// Called with Spoolman's version after a good refresh.
     @ObservationIgnored var onConnected: ((String?) -> Void)?
+    /// Called whenever the spools may have changed, so the widgets' snapshot can follow.
+    @ObservationIgnored var onSpoolsChanged: (() -> Void)?
 
     init(server: SavedServer, client: SpoolmanClient) {
         self.server = server
@@ -112,6 +114,7 @@ final class ServerConnection {
     func reloadSpools() async throws {
         try await spoolPager.reload()
         spoolsLoaded = spoolPager.isLoaded
+        onSpoolsChanged?()
     }
 
     /// The pickers' data. Failures here are quiet: the forms still work with typed values.
@@ -208,6 +211,7 @@ final class ServerConnection {
         if !filaments.contains(where: { $0.id == spool.filament.id }) {
             filaments.append(spool.filament)
         }
+        onSpoolsChanged?()
     }
 
     /// Puts the server's copy of a filament in the catalog and in every spool that uses it.
@@ -216,6 +220,7 @@ final class ServerConnection {
         for index in spools.indices where spools[index].filament.id == filament.id {
             spools[index].filament = filament
         }
+        onSpoolsChanged?()
     }
 
     /// Puts the server's copy of a vendor in the catalog and wherever a filament names it.
@@ -227,10 +232,12 @@ final class ServerConnection {
         for index in spools.indices where spools[index].filament.vendor?.id == vendor.id {
             spools[index].filament.vendor = vendor
         }
+        onSpoolsChanged?()
     }
 
     func removeSpool(_ id: Int) {
         spoolPager.remove(id)
+        onSpoolsChanged?()
     }
 
     func add(_ filament: Filament) {
@@ -329,7 +336,10 @@ extension ServerConnection {
             updated[index].filament = filament
             changed = true
         }
-        if changed { spools = updated }
+        if changed {
+            spools = updated
+            onSpoolsChanged?()
+        }
     }
 
     func catalogSaved(_ vendor: Vendor, affectsFilaments: Bool = false) {
@@ -345,7 +355,10 @@ extension ServerConnection {
             updated[index].filament.vendor = vendor
             changed = true
         }
-        if changed { spools = updated }
+        if changed {
+            spools = updated
+            onSpoolsChanged?()
+        }
     }
 
     func catalogDeleted(_ item: CatalogItem) {

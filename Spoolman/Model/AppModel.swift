@@ -71,6 +71,10 @@ final class AppModel {
             self?.mirror()
         }
         attachCurrencies(to: live)
+        live.onSpoolsChanged = { [weak live] in
+            guard let live else { return }
+            WidgetSnapshotSync.shared.schedule(live)
+        }
         connection = live
         if isActive {
             live.startLiveUpdates()
@@ -99,6 +103,7 @@ final class AppModel {
     func rename(_ id: UUID, to name: String) {
         try? registry.rename(id, to: name)
         mirror()
+        if id == selectedServerID, let connection { WidgetSnapshotSync.shared.schedule(connection) }
     }
 
     func forget(_ id: UUID) {
@@ -133,9 +138,31 @@ final class AppModel {
         }
     }
 
+    // MARK: Widget links
+
+    /// A spool a widget asked to open (`spoolman://spool/<id>?server=<id>`), until a screen shows it.
+    var pendingSpoolLink: SpoolDeepLink.Target?
+    /// Set with a list link (`spoolman://spools`), until the spool list shows.
+    var pendingSpoolList = false
+
+    func handle(_ url: URL) {
+        if let target = SpoolDeepLink.parse(url) {
+            if let server = target.serverID, let id = UUID(uuidString: server), id != selectedServerID,
+               registry.server(id) != nil {
+                select(id)
+            }
+            pendingSpoolList = false
+            pendingSpoolLink = target
+        } else if SpoolDeepLink.isListURL(url) {
+            pendingSpoolLink = nil
+            pendingSpoolList = true
+        }
+    }
+
     private func mirror() {
         servers = registry.servers
         loadError = registry.loadError
+        if registry.loadError == nil && registry.servers.isEmpty { WidgetSnapshotSync.shared.clear() }
         if registry.loadError == nil { currencyStore().prune(keeping: registry.servers) }
     }
 }
