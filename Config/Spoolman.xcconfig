@@ -16,5 +16,5 @@ CODE_SIGN_ENTITLEMENTS = Spoolman/Spoolman.entitlements
 // User-visible version (Settings) and build number. A push to main that does not
 // already change these is bumped by .github/workflows/version.yml: minor version
 // and build each go up by one, so the next main install is a new version.
-MARKETING_VERSION = 1.1
-CURRENT_PROJECT_VERSION = 2
+MARKETING_VERSION = 1.2
+CURRENT_PROJECT_VERSION = 3
