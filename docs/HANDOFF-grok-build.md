@@ -4,7 +4,7 @@ The MVP (milestone **MVP**, issues #1–#20) is merged and is on `main`. The Swi
 compiled and tested by GitHub Actions Xcode CI (`.github/workflows/ci.yml`): the
 `app-macos` job builds and tests the app unsigned on an iPhone simulator, and the `kit-linux`
 job runs the license-header check and `swift test`. The Kit and its tests also run on Linux
-(119 Kit tests, 18 of them contract tests against a real Spoolman 0.27.1). A hands-on simulator
+(138 Kit tests, 21 of them contract tests against a real Spoolman 0.27.1). A hands-on simulator
 or device walkthrough is still worth doing for UI and accessibility details.
 
 ## What the MVP covers
@@ -25,7 +25,7 @@ merge. Never push to `main` directly and never force-push a shared branch.
 
 ## First session checklist
 
-1. `cd SpoolmanKit && swift test`: 119 tests pass (18 contract tests skip without a server).
+1. `cd SpoolmanKit && swift test`: 138 tests pass (21 contract tests skip without a server).
 2. Open `Spoolman.xcodeproj` and build with destination `generic/platform=iOS Simulator`.
    Keep fixes small, on a branch.
 3. Signing: no team is set in the repo. For a device build, copy `Config/Local.example.xcconfig`
@@ -33,7 +33,7 @@ merge. Never push to `main` directly and never force-push a shared branch.
    Change the bundle id there too if `dev.rcoon.spoolman` is taken. Simulator builds and CI use
    `CODE_SIGNING_ALLOWED=NO`.
 4. Run `scripts/install-spoolman.sh` and `scripts/contract-test.sh` on the Mac (needs Python
-   3.10+ and `uv` or `python3 -m venv`). 18 tests should pass. On macOS the proxy test also
+   3.10+ and `uv` or `python3 -m venv`). 21 tests should pass. On macOS the proxy test also
    sends a `WWW-Authenticate` challenge; if it misbehaves, note it in an issue.
 5. Point the simulator at a real Spoolman (`http://<host>:7912`). Walk it: add server, list,
    search, add a spool with a new filament, use by weight and by length, put back, reweigh
@@ -63,6 +63,20 @@ merge. Never push to `main` directly and never force-push a shared branch.
 - Only the selected server is live. The list refreshes on open, on foreground, and by pull.
 - CI does not run contract tests.
 
+## Simulator checklist: import from SpoolmanDB
+
+- Add Spool → New filament → Import from external catalog. Search for a manufacturer and
+  material, open a result, go back (results stay), and use Load more.
+- Choose a filament whose manufacturer is already a vendor: the vendor is selected. Choose an
+  unknown manufacturer: check both "create vendor" and "without a vendor". Cancel and verify
+  that nothing was saved.
+- Import a single-colour filament with missing temperatures, then a multi-colour filament.
+  Check that imported values stay as given, edit the colours and direction, and switch to a
+  single colour. Save and check the filament in Spoolman.
+- Change the material by hand and check that typical material values still fill in.
+- With the server started with `EXTERNAL_DB_URL=` and a fresh data directory, or with the
+  device offline, check the unavailable message, Try again, and manual entry.
+
 ## Needs the human
 
 - Xcode signing and any App Store or TestFlight steps.
@@ -72,7 +86,7 @@ merge. Never push to `main` directly and never force-push a shared branch.
 
 #21 QR/barcode scanning · #22 websocket live updates · #23 widgets · #24 NFC · #25 currencies ·
 #26 labels · #27 filament and vendor management · #28 extra field editing · #29 SpoolmanDB
-import · #30 paging · #31 App Intents · #32 undo. Epics #33–#41 group the issues.
+import (implemented) · #30 paging · #31 App Intents · #32 undo. Epics #33–#41 group the issues.
 
 ## Known rough edges
 
@@ -88,7 +102,7 @@ iPhone and iPad, Swift 5 mode) for a self-hosted Spoolman server. Read AGENTS.md
 docs/HANDOFF-grok-build.md first. The MVP is on main and builds in GitHub Actions Xcode CI.
 
 1. Start from main and create a branch for your change.
-2. Run `cd SpoolmanKit && swift test` (119 tests should pass; 18 contract tests skip).
+2. Run `cd SpoolmanKit && swift test` (138 tests should pass; 21 contract tests skip).
 3. Build with:
    xcodebuild -project Spoolman.xcodeproj -scheme Spoolman \
      -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
@@ -97,7 +111,7 @@ docs/HANDOFF-grok-build.md first. The MVP is on main and builds in GitHub Action
    SpoolmanKit behaviour to make a view compile unless a Kit test proves it.
 4. Run the app tests (scheme Spoolman, `test` action) and ./scripts/check-headers.sh.
 5. If Python 3.10+ is available, run scripts/install-spoolman.sh ~/opt/spoolman-0.27.1 and
-   SPOOLMAN_HOME=~/opt/spoolman-0.27.1 scripts/contract-test.sh (18 tests should pass).
+   SPOOLMAN_HOME=~/opt/spoolman-0.27.1 scripts/contract-test.sh (21 tests should pass).
 6. Push your branch and open a PR against main listing what you changed and anything you
    could not verify. Never merge, never push to main, never force-push a shared branch.
    Keep secrets out of logs. Do not add NSAllowsArbitraryLoads.

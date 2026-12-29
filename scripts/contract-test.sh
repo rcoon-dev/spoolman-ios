@@ -26,9 +26,24 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Serve a recorded copy of SpoolmanDB locally so contract tests don't need internet access.
+# CONTRACT_LIVE_EXTERNAL_DB=1 syncs the public SpoolmanDB instead.
+external_port=$((proxy_port + 1))
+disabled_port=$((proxy_port + 2))
+mkdir "$work/catalog"
+cp "$root/SpoolmanKit/Tests/SpoolmanKitTests/Fixtures/external_filaments.json" "$work/catalog/filaments.json"
+cp "$root/SpoolmanKit/Tests/SpoolmanKitTests/Fixtures/external_materials.json" "$work/catalog/materials.json"
+python3 -m http.server "$external_port" --bind 127.0.0.1 --directory "$work/catalog" > "$work/catalog.log" 2>&1 &
+pids+=($!)
+if [[ ${CONTRACT_LIVE_EXTERNAL_DB:-0} == 1 ]]; then
+    external_url="https://donkie.github.io/SpoolmanDB/"
+else
+    external_url="http://127.0.0.1:$external_port/"
+fi
+
 # Spoolman runs alembic as a subprocess, so the venv must be on PATH.
 (cd "$home" && PATH="$home/.venv/bin:$PATH" SPOOLMAN_DIR_DATA="$work" SPOOLMAN_DIR_LOGS="$work" \
-    SPOOLMAN_DIR_BACKUPS="$work" SPOOLMAN_UPDATE_CHECK=FALSE SPOOLMAN_AUTOMATIC_BACKUP=FALSE \
+    SPOOLMAN_DIR_BACKUPS="$work" SPOOLMAN_UPDATE_CHECK=FALSE SPOOLMAN_AUTOMATIC_BACKUP=FALSE EXTERNAL_DB_URL="$external_url" \
     exec .venv/bin/uvicorn spoolman.main:app --host 127.0.0.1 --port "$port" > "$work/spoolman.log" 2>&1) &
 pids+=($!)
 for _ in $(seq 1 120); do
@@ -37,6 +52,20 @@ for _ in $(seq 1 120); do
 done
 curl -fs "http://127.0.0.1:$port/api/v1/health" > /dev/null || {
     echo "spoolman did not start; log:" >&2; tail -n 40 "$work/spoolman.log" >&2; exit 1; }
+
+# A second server with the external catalog turned off.
+mkdir -p "$work/disabled"
+(cd "$home" && PATH="$home/.venv/bin:$PATH" SPOOLMAN_DIR_DATA="$work/disabled" SPOOLMAN_DIR_LOGS="$work/disabled" SPOOLMAN_DIR_BACKUPS="$work/disabled" \
+    SPOOLMAN_UPDATE_CHECK=FALSE SPOOLMAN_AUTOMATIC_BACKUP=FALSE EXTERNAL_DB_URL= \
+    exec .venv/bin/uvicorn spoolman.main:app --host 127.0.0.1 --port "$disabled_port" > "$work/disabled.log" 2>&1) &
+pids+=($!)
+for _ in $(seq 1 120); do
+    curl -fs "http://127.0.0.1:$disabled_port/api/v1/health" > /dev/null 2>&1 && break
+    sleep 0.25
+done
+curl -fs "http://127.0.0.1:$disabled_port/api/v1/health" > /dev/null || {
+    echo "Spoolman with the external catalog disabled did not start; log:" >&2
+    tail -n 40 "$work/disabled.log" >&2; exit 1; }
 
 user=contract
 password=$(head -c 18 /dev/urandom | base64 | tr -d '/+=')
@@ -53,6 +82,7 @@ echo "spoolman $version up on :$port (proxy :$proxy_port), running contract test
 cd "$root/SpoolmanKit"
 status=0
 SPOOLMAN_CONTRACT_URL="http://127.0.0.1:$port" \
+SPOOLMAN_CONTRACT_EXTERNAL_DISABLED_URL="http://127.0.0.1:$disabled_port" \
 SPOOLMAN_CONTRACT_PROXY_URL="http://127.0.0.1:$proxy_port/spoolman" \
 SPOOLMAN_CONTRACT_PROXY_USER="$user" SPOOLMAN_CONTRACT_PROXY_PASSWORD="$password" \
 SPOOLMAN_CONTRACT_PROXY_KEY="$api_key" \

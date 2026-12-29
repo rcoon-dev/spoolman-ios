@@ -11,6 +11,8 @@ the web service that keeps track of 3D printing filament spools. It talks to Spo
 - Log use by weight (g) or length (mm), or reweigh a spool on a scale and let Spoolman work out
   what was used.
 - Archive, unarchive, and delete spools, with confirmation.
+- Search the server's SpoolmanDB catalog to prefill a new filament, including multi-colour
+  filaments, and choose an existing vendor or create a new one.
 
 This is an independent client. It is not part of the Spoolman project and it needs no change to
 Spoolman.

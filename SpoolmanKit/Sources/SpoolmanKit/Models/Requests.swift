@@ -47,6 +47,8 @@ public struct VendorCreate: Encodable, Sendable, Equatable {
 
 /// `POST /api/v1/filament` (`FilamentParameters`). Density and diameter are required.
 public struct FilamentCreate: Encodable, Sendable, Equatable {
+    /// ID in the external catalog the filament was imported from.
+    public var externalID: String?
     public var name: String?
     public var vendorID: Int?
     public var material: String?
@@ -96,6 +98,7 @@ public struct FilamentCreate: Encodable, Sendable, Equatable {
         case colorHex = "color_hex"
         case multiColorHexes = "multi_color_hexes"
         case multiColorDirection = "multi_color_direction"
+        case externalID = "external_id"
     }
 }
 
