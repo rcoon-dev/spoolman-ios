@@ -83,3 +83,16 @@ range, float range, datetime, boolean, choice, multi choice) on spools, filament
 checks the definitions decode (order, unit, default, choices, multi choice), writes values through
 the create drafts and reads them back, and edits them through the edit drafts, including clearing
 a value with null and leaving untouched keys alone.
+
+## Scanning labels and barcodes
+
+`ScanContractTests.swift` checks the lookups behind scanning against the real server. It creates a
+spool and a filament, reads the payloads Spoolman prints on labels (`WEB+SPOOLMAN:S-<id>` and
+`F-<id>`, in upper and lower case, and `<base>/spool/show/<id>` and `<base>/filament/show/<id>`),
+and checks that each one finds the right spool or filament. It also checks that an unknown ID, and
+a spool deleted after its label was printed, come back as missing. For barcodes it creates
+filaments whose article number is an EAN-13, the same number with a space, and a longer number
+that contains it, and checks that only the matching ones are returned. It also checks a UPC-A scan
+against an article number stored without its leading zero, and a barcode no filament has. Through
+the reverse proxy it checks that a label URL with the `/spoolman` base path finds the spool, and
+that the same URL without the base path is treated as a label from another server.
