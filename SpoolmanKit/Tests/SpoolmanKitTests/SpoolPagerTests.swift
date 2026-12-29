@@ -332,8 +332,8 @@ struct SpoolPagerTests {
             data.append(added)
         }
         await loadAll(pager)
-        let expected: [Int] = [41, 40] + Array(1...9) + Array(11...39) + [10]
-        #expect(ids(pager) == expected)
+        let expectedAfterInsert: [Int] = [41, 40] + Array(1...9) + Array(11...39) + [10]
+        #expect(ids(pager) == expectedAfterInsert)
         #expect(Set(ids(pager)).count == ids(pager).count)
         _ = server
     }
