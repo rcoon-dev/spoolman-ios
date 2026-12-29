@@ -83,3 +83,7 @@ range, float range, datetime, boolean, choice, multi choice) on spools, filament
 checks the definitions decode (order, unit, default, choices, multi choice), writes values through
 the create drafts and reads them back, and edits them through the edit drafts, including clearing
 a value with null and leaving untouched keys alone.
+
+## App Intents
+
+`IntentContractTests.swift` covers the Kit operations behind the Use Filament and Reweigh Spool intents (issue #12) against the real server: use by grams, metres and millimetres, reweigh through `/measure` and the pre-0.17 PATCH fallback, archived and missing spools, a reading that would reset the initial weight, and an unreachable server.

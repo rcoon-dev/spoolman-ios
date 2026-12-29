@@ -266,3 +266,36 @@ and #22 (filament and vendor screens, #11) into one epic PR against `main`.
    check the paged list updates in place.
 5. Fix only real Xcode build or test issues, and commit them to `epic/later-batch-1`. Do not merge
    into `main`.
+
+## App Intents and Shortcuts (#12)
+
+- `Spoolman/Intents/SpoolmanIntents.swift`: `UseFilamentIntent` (spool, amount, unit: grams,
+  metres or millimetres), `ReweighSpoolIntent` (spool, gross weight in grams) and
+  `SpoolmanShortcuts` (`AppShortcutsProvider`). Both run without opening the app.
+- `Spoolman/Intents/SpoolEntity.swift`: `SpoolEntity` and `SpoolEntityQuery`
+  (`EntityStringQuery`: lookup by id, search by name or number, suggestions), `UseUnitOption`,
+  and `IntentServerAccess`, which loads the selected server from the same `servers.json` and
+  Keychain service as `AppModel` through `ServerRegistry.appRegistry()`.
+- SpoolmanKit `Intents/IntentSpoolActions.swift`: id parsing and spool matching
+  (`IntentSpoolSearch`), the use and reweigh operations, result dialogs and error messages.
+  A reweigh that would reset the initial weight is refused, because the app asks for confirmation
+  first. Archived spools are refused. Intents do not add an Undo toast.
+
+Shortcuts and device checklist (needs Xcode and a device; Siri phrases need a real device):
+
+1. Build and run on a device. Open the Shortcuts app, find Spoolman, and check that Use Filament
+   and Reweigh Spool are listed.
+2. Run Use Filament with spool 12 (or any spool), amount 23, unit Grams. Expect
+   "Used 23 g from spool 12, <filament>. <remaining> left." and check the spool in the app.
+3. Repeat with Metres and Millimetres and check the dialog shows the grams Spoolman took off.
+4. In the spool picker, search by number ("12", "spool 12") and by filament or vendor name.
+5. Run Reweigh Spool with a gross weight and check the remaining weight. Enter a weight above a
+   full spool and check it is refused with the message about resetting the initial weight.
+6. Try an archived spool, a deleted spool id saved in a shortcut, and no server configured
+   (fresh install). Each should show its own message. Turn on airplane mode for the network error.
+7. With a reverse proxy in front of Spoolman, check the intents still authenticate.
+8. Say "Use filament in Spoolman" and "Reweigh a spool in Spoolman" to Siri. Siri should ask for
+   the spool and the amount. Try "Use filament from <filament name> in Spoolman".
+9. Switch servers in the app and run a shortcut again: it should use the newly selected server.
+10. Lock the phone after a restart without unlocking and check what Siri reports (the Keychain
+    items are readable only after the first unlock).
