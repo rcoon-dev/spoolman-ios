@@ -106,9 +106,9 @@ struct ScanFilamentBarcodeView: View {
 
     @ViewBuilder
     private var resultCard: some View {
-        if let result {
+        if let current = result {
             VStack(alignment: .leading, spacing: 12) {
-                switch result {
+                switch current {
                 case .matches(let barcode, let matches):
                     if matches.isEmpty {
                         Text("No filament has article number \(barcode.digits)").font(.headline)

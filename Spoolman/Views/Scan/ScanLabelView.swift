@@ -108,9 +108,9 @@ struct ScanLabelView: View {
 
     @ViewBuilder
     private var resultCard: some View {
-        if let result, result != .opened {
+        if let current = result, current != .opened {
             VStack(alignment: .leading, spacing: 12) {
-                switch result {
+                switch current {
                 case .spool(let spool):
                     spoolResult(spool)
                 case .message(let title, let detail):
