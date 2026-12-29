@@ -64,10 +64,10 @@ public enum SpoolmanFormat {
         "\(value) °C"
     }
 
-    /// `"€19.99"` with the server's currency code (Spoolman setting `currency`, default EUR).
-    public static func price(_ value: Double, currency: String = "EUR", locale: Locale = .current) -> String {
-        let code = currency.isEmpty ? "EUR" : currency
-        return value.formatted(.currency(code: code).locale(locale))
+    /// `"€19.99"` with the server's currency code (Spoolman setting `currency`).
+    /// A missing or invalid code gives a plain localized number.
+    public static func price(_ value: Double, currency: String? = "EUR", locale: Locale = .autoupdatingCurrent) -> String {
+        CurrencyFormatter(currency: currency, locale: locale).string(value)
     }
 
     /// Reads a number typed by the user, accepting `.` or `,` as the decimal mark and ignoring

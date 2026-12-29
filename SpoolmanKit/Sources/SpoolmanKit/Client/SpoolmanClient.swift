@@ -130,10 +130,10 @@ public final class SpoolmanClient: Sendable {
         try await get(["health"])
     }
 
-    /// `GET /setting/currency`: the currency code prices are in (default EUR).
+    /// `GET /setting/currency`: the currency code prices are in, or an empty string when the
+    /// server's setting is missing or invalid. Spoolman itself defaults to EUR.
     public func currency() async throws -> String {
-        let setting: SettingResponse = try await get(["setting", "currency"])
-        return setting.stringValue ?? "EUR"
+        try await resolvedCurrency() ?? ""
     }
 
     // MARK: Spools

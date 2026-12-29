@@ -97,7 +97,7 @@ struct ConnectedServerSection: View {
                 }
                 LabeledContent("Database", value: info.databaseName)
                 LabeledContent("Automatic backups", value: info.automaticBackups ? "On" : "Off")
-                LabeledContent("Currency", value: connection.currency)
+                LabeledContent("Currency", value: connection.money.settingsDescription)
                 LabeledContent("Spools", value: "\(connection.paging.isPaged ? connection.paging.serverCount : connection.spools.count)")
             } else if connection.isRefreshing {
                 ProgressView()

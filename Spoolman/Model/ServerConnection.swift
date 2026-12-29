@@ -18,7 +18,10 @@ final class ServerConnection {
     let client: SpoolmanClient
 
     private(set) var info: ServerInfo?
-    private(set) var currency = "EUR"
+    private(set) var currency = "" {
+        didSet { currencyChanged?(currency) }
+    }
+    @ObservationIgnored var currencyChanged: ((String) -> Void)?
     /// Every spool, archived ones included, on a small server; the loaded pages on a large one.
     private(set) var spools: [Spool] {
         get { paging.items }
@@ -74,8 +77,16 @@ final class ServerConnection {
         spools.first { $0.id == id } ?? paging.spool(id)
     }
 
+    var money: CurrencyFormatter { CurrencyFormatter(currency: currency) }
+
     func price(_ value: Double) -> String {
-        SpoolmanFormat.price(value, currency: currency)
+        money.string(value)
+    }
+
+    /// Restores the currency last read from this server and remembers later changes.
+    func trackCurrency(_ initial: String?, changed: @escaping (String) -> Void) {
+        currency = initial ?? ""
+        currencyChanged = changed
     }
 
     // MARK: Loading
