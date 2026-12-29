@@ -42,6 +42,24 @@ merge. Never push to `main` directly and never force-push a shared branch.
    (⌘N new, ⌘U use, ⇧⌘W reweigh, ⌘E edit, ⌘, settings), Keychain persistence across launches,
    plain-HTTP warning on an `http://` server.
 
+## Extra fields checklist (simulator)
+
+Needs a Spoolman with extra fields defined (Settings, Extra fields in the web client) for
+spools, filaments, and vendors, one of each type: text, integer, float, integer range, float
+range, datetime, boolean, choice, multi choice. Give one a unit and one a default.
+
+1. Add Spool: the spool extra fields appear in the server's order, with units beside numbers and
+   defaults filled in. Fill each type, save, and check the detail shows them as the web client does.
+2. Add Spool with a new filament and a new vendor: filament and vendor extra fields appear, and
+   the vendor ones only when "New vendor…" is chosen. Check them in the web client.
+3. Edit Spool: change one extra field, empty another, leave the rest. Save. Only those change,
+   and the emptied one is gone. Save stays disabled until something changes.
+4. Type "abc" in a number field, "1.5" in an integer field, or a range whose start is above its
+   end: the problem shows and nothing is sent.
+5. Spool detail: filament and vendor extra fields show under the spool's, with Set/Edit Extra
+   Fields. Edit them, save, and check the detail updates.
+6. Datetime: set, change, and clear (switch off). Boolean: Yes, No, Not set.
+
 ## Design decisions
 
 - ATS allows plain HTTP for IP literals, `.local`, single-label names, and `*.ts.net`
@@ -54,7 +72,11 @@ merge. Never push to `main` directly and never force-push a shared branch.
 - App name "Spoolman", an original placeholder icon, and Spoolman's orange accent.
 - The list loads every spool unpaged (including archived) and filters on the device. Default
   sort is newest. Paging is Later (#30).
-- Extra fields are read-only. Editing them is Later (#28).
+- Extra fields can be edited (#2 on this repo). ExtraFieldsDraft (SpoolmanKit) holds the form
+  state for one entity's extra fields: create forms start each field at its default_value, edit
+  forms start from the stored values and send only changed keys (an emptied field is sent as
+  null, which clears it; PATCH merges extra per key). Values are JSON-encoded strings.
+  Unknown field types are shown but not edited.
 - Reweigh is computed locally as a preview and for servers older than 0.17 (PATCH fallback).
   Servers 0.17+ use `PUT /measure`; a contract test checks all three agree.
 - Archive does not ask (reversible). Delete, forget server, and a reweigh that resets the

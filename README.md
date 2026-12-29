@@ -8,6 +8,8 @@ the web service that keeps track of 3D printing filament spools. It talks to Spo
 - Browse spools with search, filters, an archived toggle, and a remaining-filament bar in the
   filament's colour.
 - Add and edit spools, picking or creating the filament and vendor on the way.
+- Fill in and edit extra fields (text, numbers, ranges, dates, yes/no, choices) on spools, and
+  on their filaments and vendors.
 - Log use by weight (g) or length (mm), or reweigh a spool on a scale and let Spoolman work out
   what was used.
 - Archive, unarchive, and delete spools, with confirmation.

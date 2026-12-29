@@ -28,6 +28,8 @@ final class ServerConnection {
     private(set) var locations: [String] = []
     private(set) var lotNumbers: [String] = []
     private(set) var spoolFields: [ExtraField] = []
+    private(set) var filamentFields: [ExtraField] = []
+    private(set) var vendorFields: [ExtraField] = []
 
     /// The last failure from a read or an action, shown as a banner until dismissed.
     var banner: SpoolmanError?
@@ -88,13 +90,17 @@ final class ServerConnection {
         async let locations = client.locations()
         async let lots = client.lotNumbers()
         async let fields = client.extraFields("spool")
+        async let filamentFields = client.extraFields("filament")
+        async let vendorFields = client.extraFields("vendor")
         if let value = try? await currency { self.currency = value }
         if let value = try? await filaments { self.filaments = value.items }
         if let value = try? await vendors { self.vendors = value.items }
         if let value = try? await materials { self.materials = value.sorted() }
         if let value = try? await locations { self.locations = value.sorted() }
         if let value = try? await lots { self.lotNumbers = value.sorted() }
-        if let value = try? await fields { self.spoolFields = value.sorted { $0.order < $1.order } }
+        if let value = try? await fields { self.spoolFields = ExtraField.sorted(value) }
+        if let value = try? await filamentFields { self.filamentFields = ExtraField.sorted(value) }
+        if let value = try? await vendorFields { self.vendorFields = ExtraField.sorted(value) }
     }
 
     // MARK: Local updates
@@ -114,6 +120,25 @@ final class ServerConnection {
         }
         if !filaments.contains(where: { $0.id == spool.filament.id }) {
             filaments.append(spool.filament)
+        }
+    }
+
+    /// Puts the server's copy of a filament in the catalog and in every spool that uses it.
+    func replace(_ filament: Filament) {
+        add(filament)
+        for index in spools.indices where spools[index].filament.id == filament.id {
+            spools[index].filament = filament
+        }
+    }
+
+    /// Puts the server's copy of a vendor in the catalog and wherever a filament names it.
+    func replace(_ vendor: Vendor) {
+        add(vendor)
+        for index in filaments.indices where filaments[index].vendor?.id == vendor.id {
+            filaments[index].vendor = vendor
+        }
+        for index in spools.indices where spools[index].filament.vendor?.id == vendor.id {
+            spools[index].filament.vendor = vendor
         }
     }
 

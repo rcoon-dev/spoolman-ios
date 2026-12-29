@@ -57,3 +57,9 @@ weight; the use-both-fields rule; PATCH with a cleared field, price, archive and
 filters and `X-Total-Count`; suggestions (locations, lot numbers, materials); extra fields surviving
 a PATCH; delete then 404; filament and vendor lists; error shapes; and the reverse proxy (no
 credentials, wrong password, Basic, custom header, wrong base path).
+
+ExtraFieldContractTests defines one extra field of every type (text, integer, float, integer
+range, float range, datetime, boolean, choice, multi choice) on spools, filaments, and vendors,
+checks the definitions decode (order, unit, default, choices, multi choice), writes values through
+the create drafts and reads them back, and edits them through the edit drafts, including clearing
+a value with null and leaving untouched keys alone.

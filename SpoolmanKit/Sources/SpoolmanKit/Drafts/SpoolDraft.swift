@@ -65,6 +65,10 @@ public struct FilamentDraft: Equatable, Sendable {
     public var bedTemp = ""
     public var price = ""
     public var articleNumber = ""
+    /// Extra fields of the new filament.
+    public var extra = ExtraFieldsDraft(fields: [], mode: .create)
+    /// Extra fields of the new vendor, when the vendor is new too.
+    public var vendorExtra = ExtraFieldsDraft(fields: [], mode: .create)
 
     public init() {}
 
@@ -93,14 +97,19 @@ public struct FilamentDraft: Equatable, Sendable {
     public var problems: [String] {
         var problems: [String] = []
         _ = build(vendorID: nil, problems: &problems)
+        problems += extra.problems
+        if case .new = vendor { problems += vendorExtra.problems }
         return problems
     }
 
     /// The body for `POST /filament`, given the vendor's id once it exists.
     public func request(vendorID: Int?) throws -> FilamentCreate {
         var problems: [String] = []
-        let body = build(vendorID: vendorID, problems: &problems)
+        var body = build(vendorID: vendorID, problems: &problems)
+        problems += extra.problems
+        if case .new = vendor { problems += vendorExtra.problems }
         if let first = problems.first { throw DraftError.invalid(first) }
+        body.extra = try extra.createValues()
         return body
     }
 
@@ -189,6 +198,8 @@ public struct SpoolDraft: Equatable, Sendable {
     public var location = ""
     public var lotNumber = ""
     public var comment = ""
+    /// Extra fields of the new spool.
+    public var extra = ExtraFieldsDraft(fields: [], mode: .create)
 
     public init(filament: FilamentChoice? = nil) {
         self.filament = filament
@@ -204,14 +215,17 @@ public struct SpoolDraft: Equatable, Sendable {
         case .existing: break
         }
         _ = build(filamentID: 0, filamentWeight: filamentWeight, problems: &problems)
+        problems += extra.problems
         return problems
     }
 
     /// The body for `POST /spool` once the filament exists.
     public func request(filamentID: Int, filamentWeight: Double? = nil) throws -> SpoolCreate {
         var problems: [String] = []
-        let body = build(filamentID: filamentID, filamentWeight: filamentWeight, problems: &problems)
+        var body = build(filamentID: filamentID, filamentWeight: filamentWeight, problems: &problems)
+        problems += extra.problems
         if let first = problems.first { throw DraftError.invalid(first) }
+        body.extra = try extra.createValues()
         return body
     }
 
@@ -240,7 +254,8 @@ public struct SpoolDraft: Equatable, Sendable {
         return SpoolCreate(
             filamentID: filamentID, price: price, initialWeight: initial, spoolWeight: tare,
             remainingWeight: remaining, usedWeight: used, location: FormNumber.text(location),
-            lotNumber: FormNumber.text(lotNumber), comment: FormNumber.text(comment)
+            lotNumber: FormNumber.text(lotNumber), comment: FormNumber.text(comment),
+            extra: nil
         )
     }
 
@@ -271,7 +286,9 @@ public struct SpoolCreation: Sendable {
         case .new(let filamentDraft):
             var vendor: Vendor?
             if case .new(let name) = filamentDraft.vendor {
-                vendor = try await client.createVendor(VendorCreate(name: name.trimmingCharacters(in: .whitespaces)))
+                vendor = try await client.createVendor(VendorCreate(
+                    name: name.trimmingCharacters(in: .whitespaces),
+                    extra: try filamentDraft.vendorExtra.createValues()))
             }
             let filament = try await client.createFilament(try filamentDraft.request(vendorID: vendor?.id))
             do {
