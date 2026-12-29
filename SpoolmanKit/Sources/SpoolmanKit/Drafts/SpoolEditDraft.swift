@@ -7,6 +7,7 @@ import Foundation
 /// and a field emptied by the user is cleared (sent as `null`).
 public struct SpoolEditDraft: Equatable, Sendable {
     public let original: Spool
+    public var priceContext = PriceInputContext()
     public var filamentID: Int
     public var initialWeight: String
     public var spoolWeight: String
@@ -22,7 +23,7 @@ public struct SpoolEditDraft: Equatable, Sendable {
         initialWeight = FormNumber.field(spool.initialWeight)
         spoolWeight = FormNumber.field(spool.spoolWeight)
         usedWeight = FormNumber.field(spool.usedWeight)
-        price = FormNumber.field(spool.price)
+        price = CurrencyFormatter(currency: nil).input(spool.price)
         location = spool.location ?? ""
         lotNumber = spool.lotNumber ?? ""
         comment = spool.comment ?? ""
@@ -63,8 +64,12 @@ public struct SpoolEditDraft: Equatable, Sendable {
             ?? original.filament.weight, used > full {
             problems.append("Used weight is more than the spool holds (\(SpoolmanFormat.weight(full))).")
         }
-        let price = FormNumber.optional(self.price, "Price", problems: &problems)
-        patch.price = Self.diff(original.price, price, text: self.price)
+        if original.price != nil, self.price == priceContext.formatter.input(original.price) {
+            patch.price = .unchanged
+        } else {
+            let price = priceContext.read(self.price, problems: &problems)
+            patch.price = Self.diff(original.price, price, text: self.price)
+        }
         patch.location = Self.diff(original.location, FormNumber.text(location))
         patch.lotNumber = Self.diff(original.lotNumber, FormNumber.text(lotNumber))
         patch.comment = Self.diff(original.comment, FormNumber.text(comment))

@@ -177,6 +177,7 @@ struct SpoolDetailView: View {
                 LabeledContent("Article number", value: article)
             }
             if let price = filament.price { LabeledContent("Filament price", value: connection.price(price)) }
+            FilamentPricePerKilogramRow(filament: filament)
             if let comment = filament.comment, !comment.isEmpty {
                 Text(comment).font(.callout).foregroundStyle(.secondary)
             }
@@ -194,6 +195,7 @@ struct SpoolDetailView: View {
             LabeledContent("Location", value: spool.location.flatMap { $0.isEmpty ? nil : $0 } ?? "—")
             if let lot = spool.lotNumber, !lot.isEmpty { LabeledContent("Lot", value: lot) }
             if let price = spool.price { LabeledContent("Price", value: connection.price(price)) }
+            RemainingValueRow(spool: spool)
             LabeledContent("Registered", value: spool.registered.formatted(date: .abbreviated, time: .shortened))
             if let first = spool.firstUsed {
                 LabeledContent("First used", value: first.formatted(date: .abbreviated, time: .shortened))

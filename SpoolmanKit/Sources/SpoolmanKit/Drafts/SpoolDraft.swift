@@ -61,6 +61,7 @@ public struct FilamentDraft: Equatable, Sendable {
     public var spoolWeight = ""
     /// `RRGGBB`, with or without `#`.
     public var colorHex = ""
+    public var priceContext = PriceInputContext()
     public var extruderTemp = ""
     public var bedTemp = ""
     public var price = ""
@@ -120,7 +121,7 @@ public struct FilamentDraft: Equatable, Sendable {
         let spoolWeight = FormNumber.optional(self.spoolWeight, "Empty spool weight", problems: &problems)
         let extruder = FormNumber.optionalInt(extruderTemp, "Nozzle temperature", problems: &problems)
         let bed = FormNumber.optionalInt(bedTemp, "Bed temperature", problems: &problems)
-        let price = FormNumber.optional(self.price, "Price", problems: &problems)
+        let price = priceContext.read(self.price, problems: &problems)
         var color: String?
         if let text = FormNumber.text(colorHex) {
             color = HexColor.normalize(text)
@@ -178,6 +179,7 @@ public enum StartingAmount: String, CaseIterable, Identifiable, Sendable {
 /// The add-spool form. Blank weights fall back to the filament's in Spoolman.
 public struct SpoolDraft: Equatable, Sendable {
     public var filament: FilamentChoice?
+    public var priceContext = PriceInputContext()
     public var startingAmount: StartingAmount = .full
     /// Filament left (for `.remaining`) or used (for `.used`), g.
     public var amount = ""
@@ -218,7 +220,7 @@ public struct SpoolDraft: Equatable, Sendable {
     private func build(filamentID: Int, filamentWeight: Double?, problems: inout [String]) -> SpoolCreate {
         let initial = FormNumber.optional(initialWeight, "Initial weight", problems: &problems)
         let tare = FormNumber.optional(spoolWeight, "Empty spool weight", problems: &problems)
-        let price = FormNumber.optional(self.price, "Price", problems: &problems)
+        let price = priceContext.read(self.price, problems: &problems)
         var remaining: Double?
         var used: Double?
         switch startingAmount {

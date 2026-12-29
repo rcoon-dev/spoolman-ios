@@ -29,9 +29,13 @@ struct CreateSpoolView: View {
     /// The draft with the filament choice filled in from the form state.
     private var current: SpoolDraft {
         var value = draft
+        value.priceContext = connection.priceContext
         switch mode {
         case .existing: value.filament = chosenFilamentID.map(FilamentChoice.existing)
-        case .new: value.filament = .new(newFilament)
+        case .new:
+            var filament = newFilament
+            filament.priceContext = connection.priceContext
+            value.filament = .new(filament)
         }
         return value
     }
@@ -126,7 +130,7 @@ struct CreateSpoolView: View {
         Section {
             GramsField("Initial weight", text: $draft.initialWeight, placeholder: initialPlaceholder)
             GramsField("Empty spool weight", text: $draft.spoolWeight, placeholder: tarePlaceholder)
-            DecimalField("Price", text: $draft.price, suffix: connection.currency)
+            PriceField("Price", text: $draft.price)
             SuggestingField("Location", text: $draft.location, suggestions: connection.locations)
             SuggestingField("Lot number", text: $draft.lotNumber, suggestions: connection.lotNumbers)
             TextField("Comment", text: $draft.comment, axis: .vertical)
@@ -268,7 +272,7 @@ struct FilamentFields: View {
             GramsField("Empty spool weight", text: $draft.spoolWeight)
             DecimalField("Nozzle", text: $draft.extruderTemp, suffix: "°C")
             DecimalField("Bed", text: $draft.bedTemp, suffix: "°C")
-            DecimalField("Filament price", text: $draft.price, suffix: connection.currency)
+            PriceField("Filament price", text: $draft.price)
             TextField("Article number", text: $draft.articleNumber)
         } footer: {
             Text("Density turns weight into length. The material fills in a typical value; the box label wins.")

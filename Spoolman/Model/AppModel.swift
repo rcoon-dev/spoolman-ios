@@ -17,6 +17,7 @@ final class AppModel {
     private(set) var loadError: String?
 
     @ObservationIgnored let registry: ServerRegistry
+    @ObservationIgnored var currencyStorage: ServerCurrencyStore?
     @ObservationIgnored private(set) var isActive = true
 
     init(registry: ServerRegistry? = nil) {
@@ -68,6 +69,7 @@ final class AppModel {
             self?.registry.noteConnected(id, version: version)
             self?.mirror()
         }
+        attachCurrencies(to: live)
         connection = live
         if isActive { Task { await live.refreshAll() } }
     }
@@ -122,5 +124,6 @@ final class AppModel {
     private func mirror() {
         servers = registry.servers
         loadError = registry.loadError
+        if registry.loadError == nil { currencyStore().prune(keeping: registry.servers) }
     }
 }

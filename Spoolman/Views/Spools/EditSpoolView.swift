@@ -54,7 +54,7 @@ struct EditSpoolView: View {
                 Text("Initial is the net filament when full. To record printing, use Use filament or Reweigh instead of editing Used.")
             }
             Section("Spool") {
-                DecimalField("Price", text: $draft.price, suffix: connection.currency)
+                PriceField("Price", text: $draft.price)
                 SuggestingField("Location", text: $draft.location, suggestions: connection.locations)
                 SuggestingField("Lot number", text: $draft.lotNumber, suggestions: connection.lotNumbers)
                 TextField("Comment", text: $draft.comment, axis: .vertical)
@@ -69,6 +69,9 @@ struct EditSpoolView: View {
             }
         }
         .navigationTitle("Edit Spool #\(spool.id)")
+        .onChange(of: connection.currency, initial: true) { _, code in
+            draft.priceContext.currency = code
+        }
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: filamentSelection) { _, id in if let id { draft.filamentID = id } }
         .interactiveDismissDisabled(saving || draft.hasChanges)

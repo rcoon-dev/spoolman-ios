@@ -103,3 +103,23 @@ docs/HANDOFF-grok-build.md first. The MVP is on main and builds in GitHub Action
    Keep secrets out of logs. Do not add NSAllowsArbitraryLoads.
 7. Report: build result, test counts, each file you changed, and open questions.
 ```
+
+## Multiple currencies and locale-aware prices (#9)
+
+`CurrencyFormatter` in SpoolmanKit formats and parses prices with the server's
+`GET /setting/currency` value and the device locale. Each saved server's last currency is kept
+in `currencies.json` beside `servers.json`, keyed by server and address, so switching servers
+shows that server's currency immediately. A missing or invalid code shows plain localized
+numbers. `ServerConnection.currency` remembers every change, including a direct assignment.
+The currency contract test is `CurrencyContractTests.swift`.
+
+Simulator check (needs Xcode; not done on Linux):
+
+1. Save two Spoolman servers, one set to EUR and one to JPY. Switch between them and open a
+   spool: filament price, price per kg, spool price, remaining value and all price fields should
+   show only that server's currency, including right after launch and when the server is offline.
+2. Set the device region to Germany, Japan and Switzerland and check the symbols, separators and
+   price input. In Germany, `12,50` should save as 12.5.
+3. Change a server's currency in Spoolman's web UI and pull to refresh. Set an invalid code
+   through the API and confirm prices show plain numbers and Settings says the currency is unknown.
+4. Open Edit on a spool that has a price without changing it: Save should stay disabled.
