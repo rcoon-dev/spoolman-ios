@@ -21,6 +21,7 @@ private struct CatalogDetailContent: View {
     @Environment(\.dismiss) private var dismiss
     @State private var model: CatalogDetailObserver
     @State private var editor: CatalogEditorTarget?
+    @State private var extraEditor: ExtraTarget?
     let onDeleted: (() -> Void)?
 
     init(item: CatalogItem, connection: ServerConnection, onDeleted: (() -> Void)?) {
@@ -57,14 +58,18 @@ private struct CatalogDetailContent: View {
                 List {
                     filamentSections(filament)
                     relatedSection
-                    CatalogExtraFieldsSection(item: model.item, values: filament.extra)
+                    CatalogExtraFieldsSection(item: model.item, values: filament.extra) {
+                        extraEditor = .filament(filament.id)
+                    }
                     deleteSection
                 }
             } else if let vendor {
                 List {
                     vendorSection(vendor)
                     relatedSection
-                    CatalogExtraFieldsSection(item: model.item, values: vendor.extra)
+                    CatalogExtraFieldsSection(item: model.item, values: vendor.extra) {
+                        extraEditor = .vendor(vendor.id)
+                    }
                     deleteSection
                 }
             } else if let error = model.error {
@@ -99,6 +104,11 @@ private struct CatalogDetailContent: View {
         .sheet(item: $editor) { target in
             CatalogEditorSheet(target: target) { _ in
                 Task { await reload() }
+            }
+        }
+        .sheet(item: $extraEditor, onDismiss: { Task { await reload() } }) { target in
+            NavigationStack {
+                EditExtraFieldsView(target: target)
             }
         }
         .modifier(CatalogDeletionDialog(model: model) { _ in
@@ -315,19 +325,26 @@ private struct CatalogSpoolRow: View {
     }
 }
 
-/// Read-only extra fields. TODO: after the extra-fields editor is available, open
-/// EditExtraFieldsView (.filament(id) or .vendor(id)) from here, then reload this detail.
+/// Extra fields of a filament or vendor, with a button that opens the extra-fields editor.
 private struct CatalogExtraFieldsSection: View {
     let item: CatalogItem
     let values: [String: String]
+    let edit: () -> Void
+    @Environment(ServerConnection.self) private var connection
+
+    private var fields: [ExtraField] {
+        switch item {
+        case .filament: return connection.filamentFields
+        case .vendor: return connection.vendorFields
+        }
+    }
 
     var body: some View {
-        if !values.isEmpty {
+        let rows = ExtraValue.rows(extra: values, fields: fields)
+        if !rows.isEmpty || !fields.isEmpty {
             Section {
-                ForEach(values.keys.sorted(), id: \.self) { key in
-                    LabeledContent(key, value: ExtraValue.display(values[key] ?? ""))
-                }
-                // TODO(#17): add the "Edit Extra Fields" button for `item` here.
+                ExtraValuesRows(rows: rows)
+                Button(rows.isEmpty ? "Set Extra Fields" : "Edit Extra Fields", action: edit)
             } header: {
                 Text("Extra fields")
             }

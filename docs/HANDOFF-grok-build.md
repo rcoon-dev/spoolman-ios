@@ -229,8 +229,9 @@ Simulator check (needs Xcode; not done on Linux):
   `CatalogDrafts.swift`, `CatalogFilter.swift`, `CatalogManagement.swift` and
   `CatalogDetailModel.swift` in SpoolmanKit. `Spoolman/Model/CatalogObservation.swift` redraws
   the views when that state changes.
-- TODO: connect `CatalogExtraFieldsSection` in `Spoolman/Views/Catalog/CatalogDetailView.swift`
-  to the filament/vendor extra-fields editor from PR #17. Don't duplicate that editor.
+- `CatalogExtraFieldsSection` in `Spoolman/Views/Catalog/CatalogDetailView.swift` shows the
+  filament's or vendor's extra fields and opens the extra-fields editor from #17
+  (`EditExtraFieldsView`), then reloads the detail.
 - Prices use the existing `connection.price(_:)`.
 
 Simulator checklist:
