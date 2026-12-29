@@ -246,3 +246,23 @@ Simulator checklist:
    and confirm its filaments and spools remain without a vendor.
 5. Edit a filament used by a spool and check that the spool list and spool detail show the change.
    Check the existing add-spool and settings flows still work.
+
+## Epic batch handoff
+
+Branch `epic/later-batch-1` combines PRs #16 (websocket live updates, issue #1), #17 (extra
+fields, #2), #18 (SpoolmanDB import, #3), #19 (paging, #4), #20 (undo, #5), #21 (currencies, #9)
+and #22 (filament and vendor screens, #11) into one epic PR against `main`.
+
+1. Check out `epic/later-batch-1`.
+2. Build: `xcodebuild -project Spoolman.xcodeproj -scheme Spoolman -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build`
+3. Test: `xcodebuild -project Spoolman.xcodeproj -scheme Spoolman -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO build test`
+   (pick another installed iPhone simulator if iPhone 16 is missing; list them with `xcrun simctl list devices available`).
+4. Run the combined simulator checklist: "First session checklist", "Extra fields checklist
+   (simulator)", "Simulator checklist: import from SpoolmanDB", "Simulator checklist: paged spool
+   list", "Live updates over the websocket (issue #1)", "Undo the last use or reweigh (#5)",
+   "Multiple currencies and locale-aware prices (#9)" and "Filament and vendor management" above.
+   Also open a filament and a vendor detail, tap Set/Edit Extra Fields, save, and check the detail
+   shows the new values. On a server with more than 100 spools, change a spool in the web UI and
+   check the paged list updates in place.
+5. Fix only real Xcode build or test issues, and commit them to `epic/later-batch-1`. Do not merge
+   into `main`.
