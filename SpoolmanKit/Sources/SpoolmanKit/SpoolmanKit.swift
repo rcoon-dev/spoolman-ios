@@ -3,7 +3,7 @@
 
 /// Namespace for SpoolmanKit-wide constants.
 public enum SpoolmanKit {
-    /// Kit version, shown in Settings.
+    /// Kit version, sent as the User-Agent. The app's Settings row uses the bundle version.
     public static let version = "0.1.0"
     /// Spoolman's default port (`SPOOLMAN_PORT`).
     public static let defaultPort = 7912
