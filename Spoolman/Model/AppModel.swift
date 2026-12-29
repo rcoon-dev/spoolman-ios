@@ -17,6 +17,7 @@ final class AppModel {
     private(set) var loadError: String?
 
     @ObservationIgnored let registry: ServerRegistry
+    @ObservationIgnored var currencyStorage: ServerCurrencyStore?
     @ObservationIgnored private(set) var isActive = true
 
     init(registry: ServerRegistry? = nil) {
@@ -60,6 +61,7 @@ final class AppModel {
     }
 
     private func open(_ id: UUID) {
+        connection?.stopLiveUpdates()
         connection = nil
         selectedServerID = id
         guard let server = registry.server(id) else { return }
@@ -68,8 +70,12 @@ final class AppModel {
             self?.registry.noteConnected(id, version: version)
             self?.mirror()
         }
+        attachCurrencies(to: live)
         connection = live
-        if isActive { Task { await live.refreshAll() } }
+        if isActive {
+            live.startLiveUpdates()
+            Task { await live.refreshAll() }
+        }
     }
 
     // MARK: Servers
@@ -99,6 +105,7 @@ final class AppModel {
         try? registry.forget(id)
         mirror()
         if selectedServerID == id {
+            connection?.stopLiveUpdates()
             connection = nil
             selectedServerID = nil
             if let next = registry.selected { open(next.id) }
@@ -112,15 +119,23 @@ final class AppModel {
 
     // MARK: Lifecycle
 
-    /// Refreshes when the app comes back to the foreground.
+    /// Refreshes and subscribes to live updates when the app comes back to the foreground;
+    /// closes the websocket when it leaves.
     func setActive(_ active: Bool) {
         guard active != isActive else { return }
         isActive = active
-        if active, let connection { Task { await connection.refreshAll() } }
+        guard let connection else { return }
+        if active {
+            connection.startLiveUpdates()
+            Task { await connection.refreshAll() }
+        } else {
+            connection.stopLiveUpdates()
+        }
     }
 
     private func mirror() {
         servers = registry.servers
         loadError = registry.loadError
+        if registry.loadError == nil { currencyStore().prune(keeping: registry.servers) }
     }
 }

@@ -7,6 +7,7 @@ import Foundation
 /// and a field emptied by the user is cleared (sent as `null`).
 public struct SpoolEditDraft: Equatable, Sendable {
     public let original: Spool
+    public var priceContext = PriceInputContext()
     public var filamentID: Int
     public var initialWeight: String
     public var spoolWeight: String
@@ -15,14 +16,17 @@ public struct SpoolEditDraft: Equatable, Sendable {
     public var location: String
     public var lotNumber: String
     public var comment: String
+    /// The spool's extra fields.
+    public var extra: ExtraFieldsDraft
 
-    public init(_ spool: Spool) {
+    public init(_ spool: Spool, extraFields: [ExtraField] = []) {
+        extra = ExtraFieldsDraft(fields: extraFields, values: spool.extra, mode: .edit)
         original = spool
         filamentID = spool.filament.id
         initialWeight = FormNumber.field(spool.initialWeight)
         spoolWeight = FormNumber.field(spool.spoolWeight)
         usedWeight = FormNumber.field(spool.usedWeight)
-        price = FormNumber.field(spool.price)
+        price = CurrencyFormatter(currency: nil).input(spool.price)
         location = spool.location ?? ""
         lotNumber = spool.lotNumber ?? ""
         comment = spool.comment ?? ""
@@ -31,18 +35,20 @@ public struct SpoolEditDraft: Equatable, Sendable {
     public var problems: [String] {
         var problems: [String] = []
         _ = build(&problems)
-        return problems
+        return problems + extra.problems
     }
 
     public var hasChanges: Bool {
         var ignored: [String] = []
-        return !build(&ignored).isEmpty
+        return !build(&ignored).isEmpty || extra.hasChanges
     }
 
     public func patch() throws -> SpoolPatch {
         var problems: [String] = []
-        let patch = build(&problems)
+        var patch = build(&problems)
+        problems += extra.problems
         if let first = problems.first { throw DraftError.invalid(first) }
+        if let changes = try extra.changes() { patch.extra = .set(changes) }
         return patch
     }
 
@@ -63,8 +69,12 @@ public struct SpoolEditDraft: Equatable, Sendable {
             ?? original.filament.weight, used > full {
             problems.append("Used weight is more than the spool holds (\(SpoolmanFormat.weight(full))).")
         }
-        let price = FormNumber.optional(self.price, "Price", problems: &problems)
-        patch.price = Self.diff(original.price, price, text: self.price)
+        if original.price != nil, self.price == priceContext.formatter.input(original.price) {
+            patch.price = .unchanged
+        } else {
+            let price = priceContext.read(self.price, problems: &problems)
+            patch.price = Self.diff(original.price, price, text: self.price)
+        }
         patch.location = Self.diff(original.location, FormNumber.text(location))
         patch.lotNumber = Self.diff(original.lotNumber, FormNumber.text(lotNumber))
         patch.comment = Self.diff(original.comment, FormNumber.text(comment))

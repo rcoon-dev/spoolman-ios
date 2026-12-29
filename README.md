@@ -8,12 +8,23 @@ the web service that keeps track of 3D printing filament spools. It talks to Spo
 - Browse spools with search, filters, an archived toggle, and a remaining-filament bar in the
   filament's colour.
 - Add and edit spools, picking or creating the filament and vendor on the way.
+- Fill in and edit extra fields (text, numbers, ranges, dates, yes/no, choices) on spools, and
+  on their filaments and vendors.
 - Log use by weight (g) or length (mm), or reweigh a spool on a scale and let Spoolman work out
   what was used.
 - Archive, unarchive, and delete spools, with confirmation.
+- Search the server's SpoolmanDB catalog to prefill a new filament, including multi-colour
+  filaments, and choose an existing vendor or create a new one.
 
 This is an independent client. It is not part of the Spoolman project and it needs no change to
 Spoolman.
+
+## Large spool lists
+
+When a server has more than 100 spools (including archived ones), the app loads 100 spools at a
+time and loads more as you scroll to the end of the list. Filters and sorting are applied by the
+server, and pull-to-refresh returns to the first page. Smaller servers load all their spools at
+once.
 
 ## Status
 
@@ -32,6 +43,12 @@ For a Spoolman behind a reverse proxy that asks for credentials, a server can ca
 credentials or one custom header (for example `Authorization: Bearer ...` or
 `X-Api-Key: ...`). Those secrets live only in the iOS Keychain and are sent only as request
 headers, never in a URL, a log, or settings.
+
+While the app is in the foreground, it also listens on Spoolman's websocket (`<server>/api/v1/`).
+Spools added, changed, or deleted elsewhere, for example from the web UI or another device, show
+up in the list and detail right away. The same proxy credentials go on the websocket upgrade.
+If the websocket cannot connect, the app keeps retrying quietly, and pull to refresh still works.
+The websocket closes when the app leaves the foreground.
 
 Most Spoolman installs are plain HTTP on a home network, so the app allows plain HTTP for
 servers you add and shows a warning on each one that does not use HTTPS.

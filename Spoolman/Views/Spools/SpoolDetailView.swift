@@ -15,16 +15,26 @@ struct SpoolDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    enum DetailSheet: String, Identifiable {
+    enum DetailSheet: Identifiable {
         case use, reweigh, edit
-        var id: String { rawValue }
+        case extra(ExtraTarget)
+        var id: String {
+            switch self {
+            case .use: return "use"
+            case .reweigh: return "reweigh"
+            case .edit: return "edit"
+            case .extra(let target): return "extra-\(target)"
+            }
+        }
     }
 
     var body: some View {
         Group {
             if let spool = connection.spool(spoolID) {
                 content(spool)
-            } else if missing {
+            } else if missing || connection.spoolsLoaded {
+                // Gone from the loaded list too, for example deleted on another device and
+                // reported over the websocket.
                 ContentUnavailableView("Spool not found", systemImage: "questionmark.circle",
                                        description: Text("Spool #\(spoolID) is no longer on \(connection.server.name)."))
             } else {
@@ -50,6 +60,7 @@ struct SpoolDetailView: View {
                     case .use: UseSpoolView(spool: spool)
                     case .reweigh: ReweighView(spool: spool)
                     case .edit: EditSpoolView(spool: spool)
+                    case .extra(let target): EditExtraFieldsView(target: target)
                     }
                 }
             }
@@ -177,6 +188,7 @@ struct SpoolDetailView: View {
                 LabeledContent("Article number", value: article)
             }
             if let price = filament.price { LabeledContent("Filament price", value: connection.price(price)) }
+            FilamentPricePerKilogramRow(filament: filament)
             if let comment = filament.comment, !comment.isEmpty {
                 Text(comment).font(.callout).foregroundStyle(.secondary)
             }
@@ -194,6 +206,7 @@ struct SpoolDetailView: View {
             LabeledContent("Location", value: spool.location.flatMap { $0.isEmpty ? nil : $0 } ?? "—")
             if let lot = spool.lotNumber, !lot.isEmpty { LabeledContent("Lot", value: lot) }
             if let price = spool.price { LabeledContent("Price", value: connection.price(price)) }
+            RemainingValueRow(spool: spool)
             LabeledContent("Registered", value: spool.registered.formatted(date: .abbreviated, time: .shortened))
             if let first = spool.firstUsed {
                 LabeledContent("First used", value: first.formatted(date: .abbreviated, time: .shortened))
@@ -207,29 +220,38 @@ struct SpoolDetailView: View {
         }
     }
 
+    /// The spool's extra values, then the filament's and its vendor's, each with a way to edit
+    /// the filament's and vendor's (the spool's are edited with Edit).
     @ViewBuilder
     private func extraSection(_ spool: Spool) -> some View {
-        let keys = extraKeys(spool)
-        if !keys.isEmpty {
+        let rows = ExtraValue.rows(extra: spool.extra, fields: connection.spoolFields)
+        if !rows.isEmpty {
             Section {
-                ForEach(keys, id: \.self) { key in
-                    let field = connection.spoolFields.first { $0.key == key }
-                    LabeledContent(field?.name ?? key,
-                                   value: ExtraValue.display(spool.extra[key] ?? "", field: field))
-                }
+                ExtraValuesRows(rows: rows)
             } header: {
                 Text("Extra fields")
-            } footer: {
-                Text("Edit extra fields in Spoolman's web page for now.")
             }
+        }
+        relatedExtraSection("Filament extra fields", extra: spool.filament.extra,
+                            fields: connection.filamentFields, target: .filament(spool.filament.id))
+        if let vendor = spool.filament.vendor {
+            relatedExtraSection("Vendor extra fields", extra: vendor.extra,
+                                fields: connection.vendorFields, target: .vendor(vendor.id))
         }
     }
 
-    /// Defined fields in their order, then any other keys the spool carries.
-    private func extraKeys(_ spool: Spool) -> [String] {
-        let defined = connection.spoolFields.map(\.key).filter { spool.extra[$0] != nil }
-        let others = spool.extra.keys.filter { !defined.contains($0) }.sorted()
-        return defined + others
+    @ViewBuilder
+    private func relatedExtraSection(_ title: String, extra: [String: String], fields: [ExtraField],
+                                     target: ExtraTarget) -> some View {
+        let rows = ExtraValue.rows(extra: extra, fields: fields)
+        if !rows.isEmpty || !fields.isEmpty {
+            Section(title) {
+                ExtraValuesRows(rows: rows)
+                Button(rows.isEmpty ? "Set Extra Fields" : "Edit Extra Fields") {
+                    sheet = .extra(target)
+                }
+            }
+        }
     }
 }
 

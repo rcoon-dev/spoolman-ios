@@ -94,7 +94,7 @@ struct ReweighView: View {
         }
     }
 
-    /// A reading above a full spool rewrites the initial weight, which can't be undone from here.
+    /// A reading above a full spool rewrites the initial weight, so the user confirms first.
     private var resetsInitialWeight: Bool {
         if case .success(let plan)? = plan, case .resetInitial = plan.outcome { return true }
         return false
@@ -111,10 +111,12 @@ struct ReweighView: View {
         saveError = nil
         defer { saving = false }
         do {
-            let updated = try await connection.client.reweigh(spool, grossWeight: grams,
-                                                              features: connection.features)
+            let notice = plan.notice(spoolID: spool.id)
+            let updated = try await connection.spoolUndo.reweigh(spool, grossWeight: grams,
+                                                                 features: connection.features, message: notice,
+                                                                 window: connection.undoWindow)
             connection.upsert(updated)
-            connection.announce(plan.notice(spoolID: spool.id))
+            connection.announce(notice)
             dismiss()
         } catch {
             saveError = (error as? DraftError)?.errorDescription

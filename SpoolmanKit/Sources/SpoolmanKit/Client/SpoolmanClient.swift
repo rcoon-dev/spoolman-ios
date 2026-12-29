@@ -130,10 +130,10 @@ public final class SpoolmanClient: Sendable {
         try await get(["health"])
     }
 
-    /// `GET /setting/currency`: the currency code prices are in (default EUR).
+    /// `GET /setting/currency`: the currency code prices are in, or an empty string when the
+    /// server's setting is missing or invalid. Spoolman itself defaults to EUR.
     public func currency() async throws -> String {
-        let setting: SettingResponse = try await get(["setting", "currency"])
-        return setting.stringValue ?? "EUR"
+        try await resolvedCurrency() ?? ""
     }
 
     // MARK: Spools
@@ -197,6 +197,16 @@ public final class SpoolmanClient: Sendable {
 
     public func createVendor(_ body: VendorCreate) async throws -> Vendor {
         try await send("POST", ["vendor"], json: body)
+    }
+
+    /// Changes a filament's extra fields (merged per key).
+    public func updateFilament(_ id: Int, extra: [String: ExtraChange]) async throws -> Filament {
+        try await send("PATCH", ["filament", String(id)], json: ExtraPatch(extra))
+    }
+
+    /// Changes a vendor's extra fields (merged per key).
+    public func updateVendor(_ id: Int, extra: [String: ExtraChange]) async throws -> Vendor {
+        try await send("PATCH", ["vendor", String(id)], json: ExtraPatch(extra))
     }
 
     // MARK: Suggestions and fields

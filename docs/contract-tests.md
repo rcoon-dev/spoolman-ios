@@ -4,6 +4,10 @@
 Spoolman. It is skipped unless `SPOOLMAN_CONTRACT_URL` is set, so a plain `swift test` never needs
 a server.
 
+Paging is covered by `PagingContractTests.swift`: it seeds 35 spools and checks that paging returns
+every spool once with the right total count, for each sort option and for combined filters, and
+that a deletion between pages does not skip rows.
+
 ## Install Spoolman (once)
 
 ```sh
@@ -41,11 +45,21 @@ The script:
   credentials per run);
 - runs `swift test --filter ContractTests` with `SPOOLMAN_CONTRACT_URL`,
   `SPOOLMAN_CONTRACT_PROXY_URL`, and the proxy credentials in the environment;
-- stops both and deletes the temp dir.
+- serves the recorded `external_filaments.json` and `external_materials.json` fixtures on
+  `127.0.0.1:17915` as the external catalog, so the tests need no internet access. Set
+  `CONTRACT_LIVE_EXTERNAL_DB=1` to sync the public SpoolmanDB instead;
+- starts a second Spoolman on `127.0.0.1:17916` with `EXTERNAL_DB_URL` empty (external catalog
+  disabled);
+- stops all servers and deletes the temp dir.
 
 On Linux the proxy leaves out `WWW-Authenticate`, because swift-corelibs-foundation's URLSession
 hangs on a 401 that carries a Basic challenge. iOS and macOS handle it; the app's session delegate
 declines the challenge so the 401 comes back as "needs credentials".
+
+## External catalog
+
+External catalog: paged search, no matches, importing single-colour, alpha-colour and multi-colour
+filaments, creating and reusing vendors, access through the proxy, and a disabled external catalog.
 
 ## What they cover
 
@@ -57,3 +71,15 @@ weight; the use-both-fields rule; PATCH with a cleared field, price, archive and
 filters and `X-Total-Count`; suggestions (locations, lot numbers, materials); extra fields surviving
 a PATCH; delete then 404; filament and vendor lists; error shapes; and the reverse proxy (no
 credentials, wrong password, Basic, custom header, wrong base path).
+
+The websocket test connects to the root websocket (`/api/v1/`), creates, uses, and deletes a
+spool, and checks that `added`, `updated`, and `deleted` spool events arrive with payloads that
+match the REST responses. On Linux it uses a small POSIX-socket websocket client, because
+swift-corelibs-foundation's URLSession does not complete websocket handshakes there; on macOS it
+uses `URLSessionWebSocketTransport`, the transport the app uses.
+
+ExtraFieldContractTests defines one extra field of every type (text, integer, float, integer
+range, float range, datetime, boolean, choice, multi choice) on spools, filaments, and vendors,
+checks the definitions decode (order, unit, default, choices, multi choice), writes values through
+the create drafts and reads them back, and edits them through the edit drafts, including clearing
+a value with null and leaving untouched keys alone.

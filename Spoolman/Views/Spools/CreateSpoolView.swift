@@ -15,6 +15,8 @@ struct CreateSpoolView: View {
     @State private var newFilament = FilamentDraft()
     @State private var saving = false
     @State private var saveError: String?
+    /// Whether the extra field definitions have been put into the drafts (once).
+    @State private var extrasLoaded = false
 
     enum FilamentMode: String, CaseIterable, Identifiable {
         case existing, new
@@ -29,9 +31,13 @@ struct CreateSpoolView: View {
     /// The draft with the filament choice filled in from the form state.
     private var current: SpoolDraft {
         var value = draft
+        value.priceContext = connection.priceContext
         switch mode {
         case .existing: value.filament = chosenFilamentID.map(FilamentChoice.existing)
-        case .new: value.filament = .new(newFilament)
+        case .new:
+            var filament = newFilament
+            filament.priceContext = connection.priceContext
+            value.filament = .new(filament)
         }
         return value
     }
@@ -77,6 +83,13 @@ struct CreateSpoolView: View {
             }
             amountSection
             spoolSection
+            if !draft.extra.fields.isEmpty {
+                Section {
+                    ExtraFieldsEditor(draft: $draft.extra)
+                } header: {
+                    Text("Spool extra fields")
+                }
+            }
             if let saveError {
                 Section {
                     Label(saveError, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
@@ -84,6 +97,10 @@ struct CreateSpoolView: View {
             }
         }
         .navigationTitle("Add Spool")
+        .task { loadExtraFields() }
+        .onChange(of: connection.spoolFields) { _, _ in loadExtraFields() }
+        .onChange(of: connection.filamentFields) { _, _ in loadExtraFields() }
+        .onChange(of: connection.vendorFields) { _, _ in loadExtraFields() }
         .navigationBarTitleDisplayMode(.inline)
         .interactiveDismissDisabled(saving)
         .toolbar {
@@ -126,7 +143,7 @@ struct CreateSpoolView: View {
         Section {
             GramsField("Initial weight", text: $draft.initialWeight, placeholder: initialPlaceholder)
             GramsField("Empty spool weight", text: $draft.spoolWeight, placeholder: tarePlaceholder)
-            DecimalField("Price", text: $draft.price, suffix: connection.currency)
+            PriceField("Price", text: $draft.price)
             SuggestingField("Location", text: $draft.location, suggestions: connection.locations)
             SuggestingField("Lot number", text: $draft.lotNumber, suggestions: connection.lotNumbers)
             TextField("Comment", text: $draft.comment, axis: .vertical)
@@ -155,6 +172,17 @@ struct CreateSpoolView: View {
         case .new:
             return newFilament.spoolWeight.isEmpty ? "Not set" : newFilament.spoolWeight
         }
+    }
+
+    /// Starts each extra field at its default, once the definitions are known.
+    private func loadExtraFields() {
+        guard !extrasLoaded,
+              !(connection.spoolFields.isEmpty && connection.filamentFields.isEmpty
+                && connection.vendorFields.isEmpty) else { return }
+        extrasLoaded = true
+        draft.extra = ExtraFieldsDraft(fields: connection.spoolFields, mode: .create)
+        newFilament.extra = ExtraFieldsDraft(fields: connection.filamentFields, mode: .create)
+        newFilament.vendorExtra = ExtraFieldsDraft(fields: connection.vendorFields, mode: .create)
     }
 
     private func save() async {
@@ -238,9 +266,18 @@ struct FilamentFields: View {
     @Binding var draft: FilamentDraft
     @Environment(ServerConnection.self) private var connection
     @State private var newVendorName = ""
+    @State private var showingImport = false
 
     var body: some View {
         Section("New filament") {
+            Button {
+                showingImport = true
+            } label: {
+                Label("Import from external catalog", systemImage: "square.and.arrow.down")
+            }
+            .sheet(isPresented: $showingImport) {
+                ExternalFilamentSearchView(draft: $draft).environment(connection)
+            }
             Picker("Vendor", selection: vendorTag) {
                 Text("None").tag(-1)
                 ForEach(connection.vendors) { Text($0.name).tag($0.id) }
@@ -254,10 +291,15 @@ struct FilamentFields: View {
             }
             TextField("Name (colour or product line)", text: $draft.name)
                 .textInputAutocapitalization(.words)
-            SuggestingField("Material", text: $draft.material,
+            // Only typing or picking a material applies defaults; an import keeps the catalog's values.
+            SuggestingField("Material", text: Binding(get: { draft.material },
+                                                      set: { draft.setMaterial($0) }),
                             suggestions: Array(Set(connection.materials + MaterialDefaults.common)).sorted())
-                .onChange(of: draft.material) { old, _ in draft.applyMaterialDefaults(previous: old) }
-            HexColorField(hex: $draft.colorHex)
+            if draft.hasMultipleColors {
+                ImportedMultiColorField(draft: $draft)
+            } else {
+                HexColorField(hex: $draft.colorHex)
+            }
         }
         Section {
             DecimalField("Diameter", text: $draft.diameter, suffix: "mm")
@@ -268,10 +310,20 @@ struct FilamentFields: View {
             GramsField("Empty spool weight", text: $draft.spoolWeight)
             DecimalField("Nozzle", text: $draft.extruderTemp, suffix: "°C")
             DecimalField("Bed", text: $draft.bedTemp, suffix: "°C")
-            DecimalField("Filament price", text: $draft.price, suffix: connection.currency)
+            PriceField("Filament price", text: $draft.price)
             TextField("Article number", text: $draft.articleNumber)
         } footer: {
             Text("Density turns weight into length. The material fills in a typical value; the box label wins.")
+        }
+        if !draft.extra.fields.isEmpty {
+            Section("Filament extra fields") {
+                ExtraFieldsEditor(draft: $draft.extra)
+            }
+        }
+        if case .new = draft.vendor, !draft.vendorExtra.fields.isEmpty {
+            Section("Vendor extra fields") {
+                ExtraFieldsEditor(draft: $draft.vendorExtra)
+            }
         }
     }
 

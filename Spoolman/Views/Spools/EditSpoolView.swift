@@ -53,8 +53,17 @@ struct EditSpoolView: View {
             } footer: {
                 Text("Initial is the net filament when full. To record printing, use Use filament or Reweigh instead of editing Used.")
             }
+            if !draft.extra.fields.isEmpty {
+                Section {
+                    ExtraFieldsEditor(draft: $draft.extra)
+                } header: {
+                    Text("Extra fields")
+                } footer: {
+                    Text("Leave a field empty to clear it.")
+                }
+            }
             Section("Spool") {
-                DecimalField("Price", text: $draft.price, suffix: connection.currency)
+                PriceField("Price", text: $draft.price)
                 SuggestingField("Location", text: $draft.location, suggestions: connection.locations)
                 SuggestingField("Lot number", text: $draft.lotNumber, suggestions: connection.lotNumbers)
                 TextField("Comment", text: $draft.comment, axis: .vertical)
@@ -69,7 +78,18 @@ struct EditSpoolView: View {
             }
         }
         .navigationTitle("Edit Spool #\(spool.id)")
+        .onChange(of: connection.currency, initial: true) { _, code in
+            draft.priceContext.currency = code
+        }
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            if draft.extra.fields.isEmpty {
+                draft.extra.update(fields: connection.spoolFields)
+            }
+        }
+        .onChange(of: connection.spoolFields) { _, fields in
+            if draft.extra.fields.isEmpty { draft.extra.update(fields: fields) }
+        }
         .onChange(of: filamentSelection) { _, id in if let id { draft.filamentID = id } }
         .interactiveDismissDisabled(saving || draft.hasChanges)
         .toolbar {

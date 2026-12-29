@@ -32,21 +32,27 @@ public struct VendorCreate: Encodable, Sendable, Equatable {
     public var name: String
     public var comment: String?
     public var emptySpoolWeight: Double?
+    /// Extra field values as JSON-encoded strings.
+    public var extra: [String: String]?
 
-    public init(name: String, comment: String? = nil, emptySpoolWeight: Double? = nil) {
+    public init(name: String, comment: String? = nil, emptySpoolWeight: Double? = nil,
+                extra: [String: String]? = nil) {
         self.name = name
         self.comment = comment
         self.emptySpoolWeight = emptySpoolWeight
+        self.extra = extra
     }
 
     enum CodingKeys: String, CodingKey {
-        case name, comment
+        case name, comment, extra
         case emptySpoolWeight = "empty_spool_weight"
     }
 }
 
 /// `POST /api/v1/filament` (`FilamentParameters`). Density and diameter are required.
 public struct FilamentCreate: Encodable, Sendable, Equatable {
+    /// ID in the external catalog the filament was imported from.
+    public var externalID: String?
     public var name: String?
     public var vendorID: Int?
     public var material: String?
@@ -62,13 +68,16 @@ public struct FilamentCreate: Encodable, Sendable, Equatable {
     public var colorHex: String?
     public var multiColorHexes: String?
     public var multiColorDirection: MultiColorDirection?
+    /// Extra field values as JSON-encoded strings.
+    public var extra: [String: String]?
 
     public init(name: String? = nil, vendorID: Int? = nil, material: String? = nil,
                 price: Double? = nil, density: Double, diameter: Double, weight: Double? = nil,
                 spoolWeight: Double? = nil, articleNumber: String? = nil, comment: String? = nil,
                 settingsExtruderTemp: Int? = nil, settingsBedTemp: Int? = nil,
                 colorHex: String? = nil, multiColorHexes: String? = nil,
-                multiColorDirection: MultiColorDirection? = nil) {
+                multiColorDirection: MultiColorDirection? = nil,
+                extra: [String: String]? = nil) {
         self.name = name
         self.vendorID = vendorID
         self.material = material
@@ -84,10 +93,11 @@ public struct FilamentCreate: Encodable, Sendable, Equatable {
         self.colorHex = colorHex
         self.multiColorHexes = multiColorHexes
         self.multiColorDirection = multiColorDirection
+        self.extra = extra
     }
 
     enum CodingKeys: String, CodingKey {
-        case name, material, price, density, diameter, weight, comment
+        case name, material, price, density, diameter, weight, comment, extra
         case vendorID = "vendor_id"
         case spoolWeight = "spool_weight"
         case articleNumber = "article_number"
@@ -96,6 +106,7 @@ public struct FilamentCreate: Encodable, Sendable, Equatable {
         case colorHex = "color_hex"
         case multiColorHexes = "multi_color_hexes"
         case multiColorDirection = "multi_color_direction"
+        case externalID = "external_id"
     }
 }
 
@@ -156,8 +167,8 @@ public struct SpoolPatch: Encodable, Sendable, Equatable {
     public var lotNumber: PatchField<String> = .unchanged
     public var comment: PatchField<String> = .unchanged
     public var archived: PatchField<Bool> = .unchanged
-    /// Spoolman merges these keys into the spool's extra fields.
-    public var extra: PatchField<[String: String]> = .unchanged
+    /// Spoolman merges these keys into the spool's extra fields; `.clear` removes one value.
+    public var extra: PatchField<[String: ExtraChange]> = .unchanged
 
     public init() {}
 
@@ -197,6 +208,16 @@ public struct SpoolPatch: Encodable, Sendable, Equatable {
         try c.encode(comment, forKey: .comment)
         try c.encode(archived, forKey: .archived)
         try c.encode(extra, forKey: .extra)
+    }
+}
+
+/// `PATCH /api/v1/filament/{id}` or `PATCH /api/v1/vendor/{id}` that changes only extra fields.
+/// Spoolman merges the keys into the entity's extra fields; `.clear` removes one value.
+public struct ExtraPatch: Encodable, Sendable, Equatable {
+    public var extra: [String: ExtraChange]
+
+    public init(_ extra: [String: ExtraChange]) {
+        self.extra = extra
     }
 }
 

@@ -14,13 +14,19 @@ struct SpoolsSection: View {
 /// iPad: the spool list in the sidebar and the selected spool beside it.
 struct SpoolsSplit: View {
     @Binding var visibility: NavigationSplitViewVisibility
+    @Binding var selection: Int?
+    @Binding var section: AppSection
     let showSettings: () -> Void
     @Environment(ServerConnection.self) private var connection
-    @State private var selected: Int?
+
+    private var selected: Int? { selection }
 
     var body: some View {
         NavigationSplitView(columnVisibility: $visibility) {
-            SpoolListView(selection: $selected)
+            SpoolListView(selection: $selection)
+                .safeAreaInset(edge: .bottom) {
+                    CatalogSidebarSwitcher(section: $section)
+                }
                 .navigationSplitViewColumnWidth(min: 320, ideal: 380)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
