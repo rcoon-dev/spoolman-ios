@@ -7,6 +7,7 @@ import UIKit
 #endif
 #if canImport(VisionKit) && canImport(UIKit)
 import VisionKit
+import Vision
 import AVFoundation
 #endif
 
