@@ -4,7 +4,7 @@
 import SwiftUI
 import SpoolmanKit
 
-/// Every spool on the server, searched, filtered, and sorted on the device.
+/// Spools on the server, searched, filtered, and sorted; large servers load a page at a time.
 ///
 /// With a `selection` binding (iPad sidebar) rows select; without one (iPhone) they push the
 /// detail.
@@ -18,12 +18,13 @@ struct SpoolListView: View {
     @State private var deleting: Spool?
 
     var body: some View {
-        let visible = currentFilter.apply(connection.spools)
+        let visible = connection.paging.visible(currentFilter)
         list(visible)
             .overlay { emptyState(visible) }
             .navigationTitle("Spools")
             .searchable(text: $filter.search, prompt: "Filament, vendor, location, lot")
             .refreshable { await connection.refreshAll() }
+            .modifier(SpoolPagingFilterModifier(filter: currentFilter))
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Add Spool", systemImage: "plus") { creating = true }
@@ -103,9 +104,12 @@ struct SpoolListView: View {
                     Button("Delete Spool…", systemImage: "trash", role: .destructive) { deleting = spool }
                 }
             }
+            if connection.paging.isPaged && (connection.paging.hasMore || connection.paging.loadError != nil) {
+                SpoolPagingFooter()
+            }
         } footer: {
             if !visible.isEmpty {
-                Text(SpoolTotals(visible).summary)
+                Text(connection.paging.footer(for: visible))
             }
         }
     }
@@ -114,7 +118,20 @@ struct SpoolListView: View {
     private func emptyState(_ visible: [Spool]) -> some View {
         if !connection.spoolsLoaded {
             if connection.isRefreshing { ProgressView() }
-        } else if connection.spools.isEmpty {
+        } else if connection.paging.isPaged && visible.isEmpty && (connection.paging.isReloading
+                    || connection.paging.isPending(currentFilter) || connection.paging.loadError != nil) {
+            if let error = connection.paging.loadError {
+                ContentUnavailableView {
+                    Label("Couldn’t load spools", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(error.userMessage)
+                } actions: {
+                    Button("Try Again") { Task { await connection.paging.retry() } }
+                }
+            } else {
+                ProgressView()
+            }
+        } else if connection.spools.isEmpty && !connection.paging.isPaged {
             ContentUnavailableView {
                 Label("No spools yet", systemImage: "circle.circle")
             } description: {
