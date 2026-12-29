@@ -321,7 +321,8 @@ struct SpoolPagerTests {
         }
         await pager.loadMore()
         await loadAll(pager)
-        #expect(ids(pager) == [40] + Array(1...9) + Array(11...39) + [10])
+        let expected: [Int] = [40] + Array(1...9) + Array(11...39) + [10]
+        #expect(ids(pager) == expected)
 
         try await pager.reload()
         backend.update { data in
@@ -331,7 +332,8 @@ struct SpoolPagerTests {
             data.append(added)
         }
         await loadAll(pager)
-        #expect(ids(pager) == [41, 40] + Array(1...9) + Array(11...39) + [10])
+        let expected: [Int] = [41, 40] + Array(1...9) + Array(11...39) + [10]
+        #expect(ids(pager) == expected)
         #expect(Set(ids(pager)).count == ids(pager).count)
         _ = server
     }
