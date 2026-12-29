@@ -266,3 +266,63 @@ and #22 (filament and vendor screens, #11) into one epic PR against `main`.
    check the paged list updates in place.
 5. Fix only real Xcode build or test issues, and commit them to `epic/later-batch-1`. Do not merge
    into `main`.
+
+## Home and Lock Screen widgets (issue #7)
+
+Branch `feat/widgets`, based on `main`. Adds a `SpoolmanWidget` WidgetKit extension (embedded in
+the app) with **Pinned Spool** (configurable with an `AppIntentConfiguration` spool picker) and
+**Lowest Spools**, each in small and medium Home Screen sizes and the circular, rectangular and
+inline Lock Screen families.
+
+- The snapshot model, its JSON file store, lowest-spool selection, percent, staleness and
+  updated-ago text, the `spoolman://` link format and the reload throttle are in
+  `SpoolmanKit/Sources/SpoolmanKit/Widgets/` and tested on Linux.
+- `Spoolman/Model/WidgetSnapshotSync.swift` writes `widget-snapshot.json` into the App Group
+  container about a second after spools load or change (reload, use, reweigh, edit, archive,
+  delete, live updates, filament or vendor edits, server rename). On a large (paged) server it
+  reads all spools from the server, because the loaded pages are only part of the list. It skips
+  the write when nothing changed and the file is under 15 minutes old, and reloads widgets at
+  most every 10 seconds, with a trailing reload so the last change is not lost.
+- The app registers the `spoolman` URL scheme. `spoolman://spool/<id>?server=<saved server id>`
+  switches to that server if needed and opens the spool; `spoolman://spools` opens the list.
+
+### App Group and signing (important)
+
+App Groups need a **paid Apple Developer Program membership**. A free Personal Team cannot use
+them, so signing for a device with a free team fails on the App Group entitlement. The group id
+is `SPOOLMAN_APP_GROUP = group.$(SPOOLMAN_BUNDLE_ID)` in `Config/Spoolman.xcconfig` (default
+`group.dev.rcoon.spoolman`), overridable in the git-ignored `Config/Local.xcconfig`. Both
+entitlements files (`Spoolman/Spoolman.entitlements`, `SpoolmanWidget/SpoolmanWidget.entitlements`)
+use `$(SPOOLMAN_APP_GROUP)`, and both Info.plists pass it to the code as `SpoolmanAppGroup`.
+When the container is unavailable, the app skips writing and the widgets show "Open Spoolman to
+set up widgets"; Settings > Widgets says whether this build can share data with the widgets.
+No Team ID is committed.
+
+### Simulator and device checklist: widgets
+
+1. Build: `xcodebuild -project Spoolman.xcodeproj -scheme Spoolman -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build`
+   and check `Spoolman.app/PlugIns/SpoolmanWidget.appex` exists.
+2. Test: `xcodebuild -project Spoolman.xcodeproj -scheme Spoolman -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO build test`.
+3. Run the app in the simulator against a Spoolman with a few spools. Open Settings and note what
+   the Widgets section says. Unsigned simulator builds may or may not get the App Group
+   container; if it says widgets are not set up, run on a simulator or device signed with a paid
+   team for the rest.
+4. Touch and hold the Home Screen, add **Pinned Spool** (small and medium) and **Lowest Spools**
+   (small and medium). Edit Pinned Spool and pick a spool; check the ring, percent, remaining
+   weight and "Updated ..." line.
+5. Add both widgets to the Lock Screen in circular, rectangular and inline styles and check they
+   are legible.
+6. Log use or reweigh a spool in the app and check the widgets update within a few seconds.
+   Change a spool in the web UI while the app is open and check the live update reaches the
+   widgets.
+7. Tap a pinned widget and check the app opens that spool (iPhone: pushed on the Spools tab;
+   iPad: selected in the split view). Tap a row of Lowest Spools (medium) and check it opens that
+   spool. With two servers saved, switch servers in the app, then tap a widget made for the other
+   server and check the app switches back.
+8. Archive or delete the pinned spool and check the widget's message or archived mark.
+9. Leave the app closed for more than 6 hours (or set the clock forward) and check the widgets
+   mark the data as old.
+10. On a server with more than 100 spools, check Lowest Spools shows the true lowest spools, not
+    only ones from the first page.
+11. Switch to another server and check the widgets follow the selected server.
+12. With a paid team, build and run on a device and repeat steps 4 to 7.

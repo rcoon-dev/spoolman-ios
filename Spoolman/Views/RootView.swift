@@ -62,10 +62,12 @@ struct RootView: View {
 /// iPhone: Spools, Filaments, Vendors and Settings tabs, each with its own navigation stack.
 struct TabLayout: View {
     @Binding var section: AppSection
+    @Environment(AppModel.self) private var model
+    @State private var spoolPath: [Int] = []
 
     var body: some View {
         TabView(selection: $section) {
-            NavigationStack {
+            NavigationStack(path: $spoolPath) {
                 SpoolsSection()
             }
             .connectionChrome()
@@ -93,6 +95,10 @@ struct TabLayout: View {
             .tabItem { Label(AppSection.settings.title, systemImage: AppSection.settings.systemImage) }
             .tag(AppSection.settings)
         }
+        .widgetLinks(model: model) { spoolID in
+            section = .spools
+            if let spoolID { spoolPath = [spoolID] }
+        }
     }
 }
 
@@ -103,6 +109,7 @@ struct SplitLayout: View {
     @State private var visibility = NavigationSplitViewVisibility.all
     @State private var section: AppSection = .spools
     @State private var selectedSpool: Int?
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         Group {
@@ -124,6 +131,36 @@ struct SplitLayout: View {
                             }
                         }
                 }
+            }
+            .widgetLinks(model: model) { spoolID in
+                section = .spools
+                if let spoolID { selectedSpool = spoolID }
+            }
+    }
+}
+
+extension View {
+    /// Opens the spool (or the spool list) a widget linked to. `open(nil)` shows the list.
+    func widgetLinks(model: AppModel, open: @escaping (Int?) -> Void) -> some View {
+        modifier(WidgetLinkModifier(model: model, open: open))
+    }
+}
+
+private struct WidgetLinkModifier: ViewModifier {
+    let model: AppModel
+    let open: (Int?) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: model.pendingSpoolLink, initial: true) { _, link in
+                guard let link else { return }
+                open(link.spoolID)
+                model.pendingSpoolLink = nil
+            }
+            .onChange(of: model.pendingSpoolList, initial: true) { _, list in
+                guard list else { return }
+                open(nil)
+                model.pendingSpoolList = false
             }
     }
 }

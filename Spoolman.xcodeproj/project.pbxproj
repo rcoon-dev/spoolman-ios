@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		C50000000000000000000052 /* SpoolmanKit in Frameworks */ = {isa = PBXBuildFile; productRef = C50000000000000000000051 /* SpoolmanKit */; };
+		C50000000000000000000061 /* SpoolmanWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C50000000000000000000060 /* SpoolmanWidget.appex */; settings = {ATTRIBUTES = (RemoveHeaderOnCopy, ); }; };
+		C5000000000000000000006C /* SpoolmanKit in Frameworks */ = {isa = PBXBuildFile; productRef = C5000000000000000000006D /* SpoolmanKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -18,7 +20,28 @@
 			remoteGlobalIDString = C50000000000000000000002;
 			remoteInfo = Spoolman;
 		};
+		C5000000000000000000006A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C50000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C50000000000000000000062;
+			remoteInfo = SpoolmanWidget;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C5000000000000000000000A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C50000000000000000000061 /* SpoolmanWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		C50000000000000000000053 /* SpoolmanKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = SpoolmanKit; sourceTree = "<group>"; };
@@ -26,6 +49,7 @@
 		C50000000000000000000023 /* SpoolmanTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SpoolmanTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C50000000000000000000040 /* Spoolman.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Spoolman.xcconfig; sourceTree = "<group>"; };
 		C50000000000000000000042 /* Local.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.example.xcconfig; sourceTree = "<group>"; };
+		C50000000000000000000060 /* SpoolmanWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SpoolmanWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -37,11 +61,20 @@
 			);
 			target = C50000000000000000000002 /* Spoolman */;
 		};
+		C50000000000000000000063 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				SpoolmanWidget.entitlements,
+			);
+			target = C50000000000000000000062 /* SpoolmanWidget */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		C50000000000000000000005 /* Spoolman */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (C50000000000000000000006 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Spoolman; sourceTree = "<group>"; };
 		C50000000000000000000025 /* SpoolmanTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = SpoolmanTests; sourceTree = "<group>"; };
+		C50000000000000000000064 /* SpoolmanWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (C50000000000000000000063 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = SpoolmanWidget; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -60,6 +93,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C50000000000000000000066 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C5000000000000000000006C /* SpoolmanKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -68,6 +109,7 @@
 			children = (
 				C50000000000000000000003 /* Spoolman.app */,
 				C50000000000000000000023 /* SpoolmanTests.xctest */,
+				C50000000000000000000060 /* SpoolmanWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -86,6 +128,7 @@
 			children = (
 				C50000000000000000000005 /* Spoolman */,
 				C50000000000000000000025 /* SpoolmanTests */,
+				C50000000000000000000064 /* SpoolmanWidget */,
 				C50000000000000000000041 /* Config */,
 				C50000000000000000000053 /* SpoolmanKit */,
 				C50000000000000000000004 /* Products */,
@@ -102,10 +145,12 @@
 				C50000000000000000000007 /* Sources */,
 				C50000000000000000000009 /* Frameworks */,
 				C50000000000000000000008 /* Resources */,
+				C5000000000000000000000A /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				C5000000000000000000006B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				C50000000000000000000005 /* Spoolman */,
@@ -141,6 +186,29 @@
 			productReference = C50000000000000000000023 /* SpoolmanTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		C50000000000000000000062 /* SpoolmanWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C50000000000000000000067 /* Build configuration list for PBXNativeTarget "SpoolmanWidget" */;
+			buildPhases = (
+				C50000000000000000000068 /* Sources */,
+				C50000000000000000000066 /* Frameworks */,
+				C50000000000000000000065 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C50000000000000000000064 /* SpoolmanWidget */,
+			);
+			name = SpoolmanWidget;
+			packageProductDependencies = (
+				C5000000000000000000006D /* SpoolmanKit */,
+			);
+			productName = SpoolmanWidget;
+			productReference = C50000000000000000000060 /* SpoolmanWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -175,6 +243,7 @@
 			targets = (
 				C50000000000000000000002 /* Spoolman */,
 				C50000000000000000000022 /* SpoolmanTests */,
+				C50000000000000000000062 /* SpoolmanWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -188,6 +257,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		C50000000000000000000028 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C50000000000000000000065 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -211,6 +287,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C50000000000000000000068 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -218,6 +301,11 @@
 			isa = PBXTargetDependency;
 			target = C50000000000000000000002 /* Spoolman */;
 			targetProxy = C50000000000000000000031 /* PBXContainerItemProxy */;
+		};
+		C5000000000000000000006B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C50000000000000000000062 /* SpoolmanWidget */;
+			targetProxy = C5000000000000000000006A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -380,6 +468,64 @@
 			};
 			name = Release;
 		};
+		C5000000000000000000006E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C50000000000000000000040 /* Spoolman.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = SpoolmanWidget/SpoolmanWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SpoolmanWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Spoolman;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SPOOLMAN_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C5000000000000000000006F /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C50000000000000000000040 /* Spoolman.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = SpoolmanWidget/SpoolmanWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SpoolmanWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Spoolman;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SPOOLMAN_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -410,6 +556,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		C50000000000000000000067 /* Build configuration list for PBXNativeTarget "SpoolmanWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C5000000000000000000006E /* Debug */,
+				C5000000000000000000006F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -421,6 +576,10 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		C50000000000000000000051 /* SpoolmanKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SpoolmanKit;
+		};
+		C5000000000000000000006D /* SpoolmanKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SpoolmanKit;
 		};

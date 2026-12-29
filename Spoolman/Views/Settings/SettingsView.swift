@@ -47,6 +47,7 @@ struct SettingsView: View {
             if let connection = model.connection {
                 ConnectedServerSection(connection: connection)
             }
+            WidgetsSection()
             Section("About") {
                 LabeledContent("App", value: AppVersion.about)
                 LabeledContent("Tested with", value: "Spoolman \(SpoolmanKit.testedServerVersion)")
@@ -181,6 +182,24 @@ struct ServerSwitcher: View {
                 Label(model.selectedServer?.name ?? "Server", systemImage: "server.rack")
             }
             .accessibilityLabel("Switch server")
+        }
+    }
+}
+
+/// Whether the Home and Lock Screen widgets can share data with the app.
+struct WidgetsSection: View {
+    var body: some View {
+        Section {
+            if WidgetSnapshotSync.shared.isAvailable {
+                Label("Widgets can read your spools", systemImage: "checkmark.circle")
+            } else {
+                Label("Widgets are not set up in this build", systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.orange)
+            }
+        } header: {
+            Text("Widgets")
+        } footer: {
+            Text("Home and Lock Screen widgets read a copy of the selected server's spools that the app saves in a shared App Group. App Groups need a paid Apple Developer Program membership, so a build signed with a free Personal Team cannot use them.")
         }
     }
 }

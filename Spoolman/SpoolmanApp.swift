@@ -13,6 +13,7 @@ struct SpoolmanApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                .onOpenURL { url in model.handle(url) }
         }
         .onChange(of: scenePhase) { _, phase in
             model.setActive(phase == .active)
