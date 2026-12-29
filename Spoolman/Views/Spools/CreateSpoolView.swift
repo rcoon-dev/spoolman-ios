@@ -15,6 +15,8 @@ struct CreateSpoolView: View {
     @State private var newFilament = FilamentDraft()
     @State private var saving = false
     @State private var saveError: String?
+    /// Whether the extra field definitions have been put into the drafts (once).
+    @State private var extrasLoaded = false
 
     enum FilamentMode: String, CaseIterable, Identifiable {
         case existing, new
@@ -77,6 +79,13 @@ struct CreateSpoolView: View {
             }
             amountSection
             spoolSection
+            if !draft.extra.fields.isEmpty {
+                Section {
+                    ExtraFieldsEditor(draft: $draft.extra)
+                } header: {
+                    Text("Spool extra fields")
+                }
+            }
             if let saveError {
                 Section {
                     Label(saveError, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
@@ -84,6 +93,10 @@ struct CreateSpoolView: View {
             }
         }
         .navigationTitle("Add Spool")
+        .task { loadExtraFields() }
+        .onChange(of: connection.spoolFields) { _, _ in loadExtraFields() }
+        .onChange(of: connection.filamentFields) { _, _ in loadExtraFields() }
+        .onChange(of: connection.vendorFields) { _, _ in loadExtraFields() }
         .navigationBarTitleDisplayMode(.inline)
         .interactiveDismissDisabled(saving)
         .toolbar {
@@ -155,6 +168,17 @@ struct CreateSpoolView: View {
         case .new:
             return newFilament.spoolWeight.isEmpty ? "Not set" : newFilament.spoolWeight
         }
+    }
+
+    /// Starts each extra field at its default, once the definitions are known.
+    private func loadExtraFields() {
+        guard !extrasLoaded,
+              !(connection.spoolFields.isEmpty && connection.filamentFields.isEmpty
+                && connection.vendorFields.isEmpty) else { return }
+        extrasLoaded = true
+        draft.extra = ExtraFieldsDraft(fields: connection.spoolFields, mode: .create)
+        newFilament.extra = ExtraFieldsDraft(fields: connection.filamentFields, mode: .create)
+        newFilament.vendorExtra = ExtraFieldsDraft(fields: connection.vendorFields, mode: .create)
     }
 
     private func save() async {
@@ -272,6 +296,16 @@ struct FilamentFields: View {
             TextField("Article number", text: $draft.articleNumber)
         } footer: {
             Text("Density turns weight into length. The material fills in a typical value; the box label wins.")
+        }
+        if !draft.extra.fields.isEmpty {
+            Section("Filament extra fields") {
+                ExtraFieldsEditor(draft: $draft.extra)
+            }
+        }
+        if case .new = draft.vendor, !draft.vendorExtra.fields.isEmpty {
+            Section("Vendor extra fields") {
+                ExtraFieldsEditor(draft: $draft.vendorExtra)
+            }
         }
     }
 

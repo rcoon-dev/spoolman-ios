@@ -63,3 +63,9 @@ spool, and checks that `added`, `updated`, and `deleted` spool events arrive wit
 match the REST responses. On Linux it uses a small POSIX-socket websocket client, because
 swift-corelibs-foundation's URLSession does not complete websocket handshakes there; on macOS it
 uses `URLSessionWebSocketTransport`, the transport the app uses.
+
+ExtraFieldContractTests defines one extra field of every type (text, integer, float, integer
+range, float range, datetime, boolean, choice, multi choice) on spools, filaments, and vendors,
+checks the definitions decode (order, unit, default, choices, multi choice), writes values through
+the create drafts and reads them back, and edits them through the edit drafts, including clearing
+a value with null and leaving untouched keys alone.

@@ -199,6 +199,16 @@ public final class SpoolmanClient: Sendable {
         try await send("POST", ["vendor"], json: body)
     }
 
+    /// Changes a filament's extra fields (merged per key).
+    public func updateFilament(_ id: Int, extra: [String: ExtraChange]) async throws -> Filament {
+        try await send("PATCH", ["filament", String(id)], json: ExtraPatch(extra))
+    }
+
+    /// Changes a vendor's extra fields (merged per key).
+    public func updateVendor(_ id: Int, extra: [String: ExtraChange]) async throws -> Vendor {
+        try await send("PATCH", ["vendor", String(id)], json: ExtraPatch(extra))
+    }
+
     // MARK: Suggestions and fields
 
     /// Distinct filament materials (`GET /material`).

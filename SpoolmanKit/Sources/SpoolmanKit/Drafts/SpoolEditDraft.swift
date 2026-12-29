@@ -15,8 +15,11 @@ public struct SpoolEditDraft: Equatable, Sendable {
     public var location: String
     public var lotNumber: String
     public var comment: String
+    /// The spool's extra fields.
+    public var extra: ExtraFieldsDraft
 
-    public init(_ spool: Spool) {
+    public init(_ spool: Spool, extraFields: [ExtraField] = []) {
+        extra = ExtraFieldsDraft(fields: extraFields, values: spool.extra, mode: .edit)
         original = spool
         filamentID = spool.filament.id
         initialWeight = FormNumber.field(spool.initialWeight)
@@ -31,18 +34,20 @@ public struct SpoolEditDraft: Equatable, Sendable {
     public var problems: [String] {
         var problems: [String] = []
         _ = build(&problems)
-        return problems
+        return problems + extra.problems
     }
 
     public var hasChanges: Bool {
         var ignored: [String] = []
-        return !build(&ignored).isEmpty
+        return !build(&ignored).isEmpty || extra.hasChanges
     }
 
     public func patch() throws -> SpoolPatch {
         var problems: [String] = []
-        let patch = build(&problems)
+        var patch = build(&problems)
+        problems += extra.problems
         if let first = problems.first { throw DraftError.invalid(first) }
+        if let changes = try extra.changes() { patch.extra = .set(changes) }
         return patch
     }
 
